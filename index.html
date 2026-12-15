@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LumenSpot — 3D 골든아워 지도: 13개 출사지의 실제 빛·그림자 계산</title>
+<meta name="description" content="세계 13개 출사지의 태양 고도·방위각·골든아워를 3D 지도 위에서 실시간으로 계산합니다. 날짜와 시간을 움직이면 3D 건물의 조명과 그림자, 태양 광선이 함께 바뀝니다. 서울·부천·부산·제주·교토·도쿄·런던·뉴욕.">
+<meta name="keywords" content="golden hour calculator, photo spots map, 3D map sun position, 출사지, 골든아워, 블루아워, 태양 방위각, 사진 명소">
+<link rel="canonical" href="https://roqukftas.github.io/lumenspot/">
+<link rel="alternate" hreflang="ko" href="https://roqukftas.github.io/lumenspot/">
+<link rel="alternate" hreflang="en" href="https://roqukftas.github.io/lumenspot/?lang=en">
+<meta name="theme-color" content="#0d0e12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LumenSpot">
+<meta property="og:title" content="LumenSpot — 3D golden-hour map for photographers">
+<meta property="og:description" content="Real sun altitude, azimuth and shadow projection on a 3D map. Move the clock and the city's light moves with it.">
+<meta property="og:url" content="https://roqukftas.github.io/lumenspot/">
+<meta property="og:image" content="https://roqukftas.github.io/lumenspot/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LumenSpot — 3D golden-hour map">
+<meta name="twitter:description" content="Pick a date and an hour: the 3D city, its shadows and the sun's ray are computed live.">
+<meta name="twitter:image" content="https://roqukftas.github.io/lumenspot/preview.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/styles.css">
+<script>
+  /* lightweight runtime diagnostics: any script/style failure shows up here */
+  window.__lsErrors = [];
+  addEventListener('error', function (e) {
+    try { window.__lsErrors.push(String((e && e.message) || e)); } catch (_) {}
+  });
+  addEventListener('unhandledrejection', function (e) {
+    try { window.__lsErrors.push('rejection: ' + String(e && e.reason)); } catch (_) {}
+  });
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2a33c'/%3E%3Ccircle cx='16' cy='14' r='5' fill='%23110d08'/%3E%3Cpath d='M4 26h24' stroke='%23110d08' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "LumenSpot",
+      "url": "https://roqukftas.github.io/lumenspot/",
+      "applicationCategory": "PhotographyApplication",
+      "operatingSystem": "Any (web)",
+      "description": "3D golden-hour map that computes the real sun altitude, azimuth, shadow direction and 3D building lighting for 13 photo spots in 8 cities.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "Live solar altitude, azimuth and colour temperature",
+        "MapLibre 3D buildings lit by the real sun",
+        "Sun ray, sun path arc and cast-shadow projection",
+        "Click anywhere on the map to analyse the light there",
+        "Golden hour, blue hour and solar noon jump buttons"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does LumenSpot calculate the golden hour?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The sun's position is computed from the date, the coordinates and the local timezone with standard solar-position formulas (SunCalc). Golden hour is the window when the sun sits between roughly -4° and +6° above the horizon; blue hour is the -6° to -1° window around sunrise and sunset. All times are shown in the local time of the spot, not the visitor's timezone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do the 3D buildings change colour?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The extruded buildings are lit by a MapLibre light whose azimuth and polar angle are taken straight from the sun's compass bearing and altitude, and whose colour follows the sun's colour temperature — amber at golden hour, white at midday, blue at blue hour. Moving the time slider re-lights the whole city in real time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does the shadow polygon come from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each spot has a subject footprint and height. The shadow is the convex hull of the footprint and the same footprint projected along the anti-sun direction by height divided by tan(altitude). It is a geometric projection on the ground, not a terrain-aware shadow map, so hills and neighbouring buildings are not subtracted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an API key or an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The map uses OpenFreeMap's free vector tiles and MapLibre GL JS, both without an API key, and saved spots, lessons and the streak live in your browser's local storage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which cities are covered?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Seoul, Bucheon, Busan and Jeju in Korea, plus Kyoto, Tokyo, London and New York — 13 curated photo spots with EXIF presets and shooting tips."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand-mark">LS</span>
+    <span>
+      <span class="brand-title">LumenSpot</span>
+      <span class="brand-sub" data-i18n="brand.sub">PHOTO SPOTS · 3D SUN</span>
+    </span>
+  </a>
+  <nav class="topnav" aria-label="sections">
+    <a href="#map" data-i18n="nav.map">지도</a>
+    <a href="#cities" data-i18n="nav.cities">도시</a>
+    <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
+    <a href="#learn" data-i18n="nav.learn">레슨</a>
+    <a href="#guide" data-i18n="nav.guide">가이드</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="lang-toggle" role="group" aria-label="language">
+      <button type="button" data-set-lang="ko" class="active">KO</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <button id="proToggle" class="pro-pill" type="button">FREE</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1><span data-i18n="hero.h1">빛을 먼저 보고, 그다음 셔터를 누른다</span></h1>
+    <p class="hero-sub" data-i18n="hero.sub">13개 출사지의 실제 태양 고도·방위각·그림자를 3D 지도 위에서 계산합니다. 시간을 움직이면 도시의 빛이 함께 움직입니다.</p>
+    <ul class="hero-meta">
+      <li><b>13</b> <span data-i18n="hero.m1">출사지</span></li>
+      <li><b>8</b> <span data-i18n="hero.m2">도시</span></li>
+      <li><b>3D</b> <span data-i18n="hero.m3">건물·그림자</span></li>
+      <li><b>0</b> <span data-i18n="hero.m4">API 키</span></li>
+    </ul>
+  </div>
+</div>
+
+<main id="map-stage" class="stage">
+  <div id="map" aria-label="3D map with sun lighting"></div>
+
+  <div class="map-veil" id="mapVeil">
+    <div>
+      <div class="spinner"></div>
+      <p id="veilText" data-i18n="map.loading">3D 지도와 태양 계산을 불러오는 중…</p>
+    </div>
+  </div>
+
+  <!-- spot list -->
+  <aside class="panel panel-spots" id="panelSpots">
+    <div class="panel-head">
+      <h2><span data-i18n="spots.title">출사지</span> <span class="mono muted" id="spotCount" style="font-weight:600;">13</span></h2>
+      <button class="btn btn-ghost" type="button" id="locateBtn" title="현재 위치" aria-label="locate" style="padding:4px 8px;">◎</button>
+    </div>
+    <div class="spots-tools">
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="spotSearch" type="search" autocomplete="off" placeholder="출사지·도시 검색" data-i18n-ph="spots.search">
+      </label>
+      <div class="chip-strip" id="cityStrip"></div>
+      <div class="chip-strip" id="catStrip">
+        <button class="chip active" type="button" data-cat="all" data-i18n="chip.all">전체</button>
+        <button class="chip" type="button" data-cat="heritage" data-i18n="chip.heritage">전통·건축</button>
+        <button class="chip" type="button" data-cat="city" data-i18n="chip.city">도시·야경</button>
+        <button class="chip" type="button" data-cat="sea" data-i18n="chip.sea">바다·자연</button>
+        <button class="chip" type="button" data-cat="local" data-i18n="chip.local">동네 스냅</button>
+      </div>
+    </div>
+    <div class="spot-scroll" id="spotList"></div>
+  </aside>
+
+  <!-- light panel -->
+  <aside class="panel panel-light" id="panelLight">
+    <div class="panel-head">
+      <h2><span data-i18n="light.title">빛 · 그림자</span></h2>
+      <span class="mono muted" id="tzLabel" style="font-size:10px;">Asia/Seoul</span>
+    </div>
+    <div class="light-body">
+      <div class="now-spot">
+        <strong id="nowSpot">경복궁 근정전</strong>
+        <span class="loc mono" id="nowCoord">37.5796, 126.9770</span>
+      </div>
+
+      <div class="clock-row">
+        <div class="big-clock" id="bigClock">17:00</div>
+        <div>
+          <div class="phase-tag" id="phaseTag">저녁 골든아워</div>
+          <div class="mono muted" id="dateLabel" style="font-size:10px; margin-top:3px;">12월 15일 (화)</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <input type="date" id="datePicker" value="2026-12-15">
+        <button class="btn" type="button" id="todayBtn" data-i18n="light.today" style="padding:7px 10px;">오늘</button>
+      </div>
+
+      <input type="range" id="timeSlider" min="300" max="1320" step="5" value="1020" aria-label="time of day">
+      <div class="slider-ticks"><span>05:00</span><span>09:00</span><span>13:00</span><span>17:00</span><span>22:00</span></div>
+
+      <div class="jump-row">
+        <button class="jump-btn" type="button" data-jump="am"><span data-i18n="jump.am">🌅 아침 골든</span></button>
+        <button class="jump-btn" type="button" data-jump="noon"><span data-i18n="jump.noon">☀️ 정오</span></button>
+        <button class="jump-btn" type="button" data-jump="pm"><span data-i18n="jump.pm">🌇 저녁 골든</span></button>
+        <button class="jump-btn" type="button" data-jump="blue"><span data-i18n="jump.blue">🌆 블루아워</span></button>
+        <button class="play-btn" type="button" id="playBtn" aria-label="play the day">▶</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><b id="statAlt">-</b><i data-i18n="stat.alt">태양 고도</i></div>
+        <div class="stat"><b id="statAz">-</b><i data-i18n="stat.az">방위각</i></div>
+        <div class="stat"><b id="statK">-</b><i data-i18n="stat.kelvin">색온도</i></div>
+        <div class="stat"><b id="statShadow">-</b><i data-i18n="stat.shadow">그림자</i></div>
+      </div>
+
+      <div class="light-strip">
+        <div class="swatch" id="swatch"></div>
+        <div class="txt">
+          <b id="lightName">저녁 골든아워 · 따뜻한 사광</b>
+          <span id="lightDesc">광선이 지면을 스치고 그림자가 길어집니다</span>
+        </div>
+      </div>
+
+      <div class="compass-wrap">
+        <svg id="compass" viewBox="0 0 132 132" width="118" height="118" aria-label="sun compass">
+          <circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
+          <circle cx="66" cy="66" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="66" y="12" text-anchor="middle" fill="#7a776f" font-size="9" font-family="monospace">N</text>
+          <text x="124" y="69" text-anchor="middle" fill="#7a776f" font-size="9" font-family="monospace">E</text>
+          <text x="66" y="128" text-anchor="middle" fill="#7a776f" font-size="9" font-family="monospace">S</text>
+          <text x="8" y="69" text-anchor="middle" fill="#7a776f" font-size="9" font-family="monospace">W</text>
+          <line id="cmpShadow" x1="66" y1="66" x2="66" y2="66" stroke="#6f8cff" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
+          <line id="cmpRay" x1="66" y1="66" x2="66" y2="66" stroke="#f2a33c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="66" cy="66" r="3.5" fill="#f4f1ea"/>
+          <circle id="cmpSun" cx="66" cy="14" r="6" fill="#ffcf87"/>
+        </svg>
+        <div class="compass-notes">
+          <div><b data-i18n="compass.sun">태양</b> <span id="compassSunTxt" class="mono">-</span></div>
+          <div><b data-i18n="compass.shadow">그림자</b> <span id="compassShadowTxt" class="mono">-</span></div>
+          <div id="goldenWindows" class="mono" style="margin-top:4px; font-size:10px;"></div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="mono muted" style="font-size:10px;" data-i18n="exif.title">카메라 세팅 (EXIF)</span>
+        <span class="mono" id="lockTag" style="font-size:10px; color:var(--amber);"></span>
+      </div>
+      <div class="exif-row" id="exifRow" style="margin-top:7px;"></div>
+      <p class="tip-text" id="tipText"></p>
+      <div class="mini-actions">
+        <button class="btn" type="button" id="saveBtn">☆ <span data-i18n="act.save">스팟 저장</span></button>
+        <a class="btn btn-ghost" id="mapsBtn" href="#" target="_blank" rel="noopener">🗺️ <span data-i18n="act.maps">지도 앱</span></a>
+      </div>
+      <div class="mini-actions" style="margin-top:6px;">
+        <button class="btn btn-ghost btn-block" type="button" data-pro-preview style="font-size:11px;">
+          <span data-i18n="act.pro">PRO 미리보기 — 잠긴 EXIF 열기</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="hud">
+    <div class="legend">
+      <span><i class="l-sun"></i><span data-i18n="legend.ray">태양 광선</span></span>
+      <span><i class="l-arc"></i><span data-i18n="legend.arc">태양 궤적</span></span>
+      <span><i class="l-shadow"></i><span data-i18n="legend.shadow">투영 그림자</span></span>
+    </div>
+  </div>
+  <div class="map-hint" data-i18n="map.hint">지도를 클릭하면 그 지점의 빛을 계산합니다</div>
+
+  <!-- click probe -->
+  <div class="probe panel" id="probe">
+    <div class="probe-head">
+      <strong style="font-size:12.5px;" data-i18n="probe.title">이 지점의 빛</strong>
+      <button class="probe-x" type="button" id="probeClose" aria-label="close">✕</button>
+    </div>
+    <div class="probe-body">
+      <div class="mono muted" id="probeCoord" style="font-size:11px;">-</div>
+      <div class="probe-stats">
+        <div class="stat"><b id="pAlt">-</b><i data-i18n="stat.alt">태양 고도</i></div>
+        <div class="stat"><b id="pAz">-</b><i data-i18n="stat.az">방위각</i></div>
+        <div class="stat"><b id="pPhase">-</b><i data-i18n="probe.phase">빛 상태</i></div>
+        <div class="stat"><b id="pGolden">-</b><i data-i18n="probe.golden">저녁 골든</i></div>
+      </div>
+      <div class="mini-actions">
+        <button class="btn btn-primary" type="button" id="probeAdd"><span data-i18n="probe.add">이 지점을 내 스팟으로</span></button>
+        <button class="btn btn-ghost" type="button" id="probeJump"><span data-i18n="probe.jump">이 지점으로 이동</span></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="section" id="cities">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="cities.eyebrow">DESTINATIONS</p>
+    <h2 data-i18n="cities.h2">도시별 출사지</h2>
+    <p class="lead" data-i18n="cities.lead">각 도시 페이지에서 그날의 골든아워와 출사지별 EXIF 프리셋을 확인하고, 3D 지도에서 바로 빛을 확인하세요.</p>
+  </div>
+  <div class="city-grid" id="cityGrid"></div>
+</section>
+
+<section class="section" id="showroom">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="show.eyebrow">COMMUNITY</p>
+    <h2 data-i18n="show.h2">쇼룸 평가 &amp; 이번 주 리더보드</h2>
+    <p class="lead" data-i18n="show.lead">같은 출사지에서 찍은 사진을 1~5점으로 평가해 이번 주 베스트 컷을 뽑습니다. 평가는 브라우저에 저장됩니다.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 data-i18n="show.now">평가할 작품</h3>
+      <p class="sub" id="showroomIdx">1 / 3</p>
+      <div class="showroom-frame" id="showroomFrame">
+        <div>
+          <div class="lbl">WEEKLY ENTRY</div>
+          <div class="ttl" id="showroomTitle">-</div>
+        </div>
+      </div>
+      <div class="muted" id="showroomAuthor" style="font-size:12px; margin-top:10px;"></div>
+      <div class="vote-row">
+        <button class="btn" type="button" data-vote="2">👎 <span data-i18n="vote.pass">패스</span></button>
+        <button class="btn" type="button" data-vote="3">👍 <span data-i18n="vote.ok">괜찮음</span></button>
+        <button class="btn btn-primary" type="button" data-vote="5">🔥 <span data-i18n="vote.best">베스트</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="show.board">리더보드</h3>
+      <p class="sub" data-i18n="show.boardSub">내 평가가 반영된 실시간 순위</p>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="learn.eyebrow">PRACTICE</p>
+    <h2 data-i18n="learn.h2">1분 레슨과 출사 스트릭</h2>
+    <p class="lead" data-i18n="learn.lead">빛을 읽는 연습은 짧게 자주 하는 게 좋습니다. 매일 한 장을 기록하면 스트릭이 쌓입니다.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="streak-box">
+        <div class="num" id="streakNum">0</div>
+        <div>
+          <div class="lbl" data-i18n="learn.streak">일 연속 출사 기록</div>
+          <button class="btn btn-primary" type="button" id="checkInBtn" style="margin-top:8px;">
+            <span data-i18n="learn.checkin">📸 오늘 출사 기록</span>
+          </button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12px; margin:12px 0 0;" data-i18n="learn.streakNote">하루를 건너뛰면 스트릭이 1일로 다시 시작합니다. 기록은 브라우저에만 저장됩니다.</p>
+    </div>
+    <div class="card">
+      <h3 data-i18n="learn.lessons">레슨</h3>
+      <p class="sub" data-i18n="learn.lessonsSub">끝까지 읽고 체크하면 완료로 표시됩니다</p>
+      <div id="lessonList" style="display:grid; gap:7px;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="guide">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="guide.eyebrow">HOW IT WORKS</p>
+    <h2 data-i18n="guide.h2">3D 지도 위에서 빛이 계산되는 방식</h2>
+    <p class="lead" data-i18n="guide.lead">실제 태양 위치를 구하고, 그 방향으로 3D 건물과 지면을 비추고, 피사체의 그림자를 투영합니다. 사진을 찍기 전에 "몇 시에 어느 쪽에서 빛이 들어오는지"를 눈으로 확인하는 도구입니다.</p>
+  </div>
+  <div class="guide-grid">
+    <div class="step">
+      <div class="n">1</div>
+      <h3 data-i18n="guide.s1h">태양 위치 계산</h3>
+      <p data-i18n="guide.s1p">날짜·좌표·현지 시간대로 태양 고도와 방위각을 계산합니다. 모든 시각은 그 출사지의 현지 시간 기준입니다.</p>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <h3 data-i18n="guide.s2h">3D 도시 조명</h3>
+      <p data-i18n="guide.s2p">계산된 방위각을 지도 조명의 방위로, 고도를 극각으로 그대로 넘겨 3D 건물의 명암이 실제 태양을 따라가게 합니다. 색온도도 골든아워엔 주황, 블루아워엔 파랑으로 바뀝니다.</p>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <h3 data-i18n="guide.s3h">그림자 투영</h3>
+      <p data-i18n="guide.s3p">피사체의 평면과 높이로부터 그림자 길이(높이 ÷ tan고도)와 방향(태양 반대)을 구해 지면에 폴리곤으로 그립니다. 지형·주변 건물은 반영하지 않는 기하학적 근사입니다.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:34px;">
+    <h3 style="font-size:15px; margin:0 0 12px;" data-i18n="guide.faqh">자주 묻는 질문</h3>
+    <details class="faq" open>
+      <summary data-i18n="faq1.q">골든아워는 어떻게 계산하나요?</summary>
+      <p data-i18n="faq1.a">태양이 지평선 -4°에서 +6° 사이에 있는 시간대를 골든아워로, -6°에서 -1° 사이를 블루아워로 표시합니다. 일출·일몰·태양 남중 시각은 표준 태양 위치 공식으로 계산합니다.</p>
+    </details>
+    <details class="faq">
+      <summary data-i18n="faq2.q">지도를 클릭하면 무엇을 알 수 있나요?</summary>
+      <p data-i18n="faq2.a">클릭한 좌표의 현재 태양 고도·방위각·빛 상태와 그날의 저녁 골든아워 시각을 즉시 계산합니다. 마음에 드는 지점은 '내 스팟'으로 저장해 목록에 추가할 수 있습니다.</p>
+    </details>
+    <details class="faq">
+      <summary data-i18n="faq3.q">시간 슬라이더는 몇 시까지 볼 수 있나요?</summary>
+      <p data-i18n="faq3.a">05:00부터 22:00까지 5분 단위로 움직입니다. 아침 골든·정오·저녁 골든·블루아워 버튼은 그 출사지의 실제 일출·일몰 시각을 기준으로 이동합니다.</p>
+    </details>
+    <details class="faq">
+      <summary data-i18n="faq4.q">API 키나 로그인이 필요한가요?</summary>
+      <p data-i18n="faq4.a">필요 없습니다. 무료 벡터 타일(OpenFreeMap)과 MapLibre GL JS로 3D 지도를 그리고, 저장한 스팟·레슨·스트릭은 브라우저 저장소에만 남습니다.</p>
+    </details>
+    <details class="faq">
+      <summary data-i18n="faq5.q">해외 도시의 시각은 어떻게 표시되나요?</summary>
+      <p data-i18n="faq5.a">출사지가 있는 도시의 현지 시간대로 표시합니다. 런던의 17시와 서울의 17시는 서로 다른 실제 태양 위치를 뜻하며, 각 도시 기준으로 정확히 계산합니다.</p>
+    </details>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>
+    <div style="color:var(--ink); font-weight:700; margin-bottom:4px;">LumenSpot</div>
+    <div data-i18n="foot.made">3D 골든아워 지도 · 실제 태양 위치 기반 빛·그림자 계산</div>
+    <div style="margin-top:8px;">
+      <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ·
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ·
+      <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a> ·
+      <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>
+    </div>
+  </div>
+  <div class="links">
+    <a href="#cities" data-i18n="nav.cities">도시</a>
+    <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
+    <a href="#learn" data-i18n="nav.learn">레슨</a>
+    <a href="#guide" data-i18n="nav.guide">가이드</a>
+    <a href="sitemap.xml">sitemap</a>
+  </div>
+</footer>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/suncalc.js"></script>
+<script src="js/sun.js"></script>
+<script src="js/spots-data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
