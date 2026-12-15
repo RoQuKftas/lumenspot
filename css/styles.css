@@ -556,13 +556,12 @@ html[data-lang="en"] [data-lang="ko"] { display: none !important; }
   .brand { white-space: nowrap; }
   .pro-pill { padding: 6px 10px; font-size: 10px; }
   .lang-toggle button { padding: 4px 8px; font-size: 10.5px; }
-  #map { position: relative; inset: auto; height: 56vh; min-height: 380px; }
-  .map-veil { position: absolute; top: 0; left: 0; right: 0; height: 56vh; min-height: 380px; }
+  #map { position: relative; inset: auto; height: 48vh; min-height: 330px; }
+  .map-veil { position: absolute; top: 0; left: 0; right: 0; height: 48vh; min-height: 330px; }
   .panel-spots, .panel-light {
     position: relative; inset: auto; width: auto; max-height: none;
     margin: 10px 12px; box-shadow: none;
   }
-  .panel-light { order: 2; }
   .hud, .map-hint { display: none; }
   .spot-scroll { max-height: 280px; }
   .probe { position: fixed; left: 12px; right: 12px; width: auto; transform: translate(0, 12px); bottom: 12px; }
