@@ -120,6 +120,7 @@ button { font-family: inherit; }
   border-bottom: 1px solid var(--line);
 }
 #map { position: absolute; inset: 0; background: #0e1016; }
+#map .maplibregl-canvas { filter: saturate(0.92) brightness(0.96); }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .maplibregl-ctrl-attrib a { color: #444; }
 
@@ -178,7 +179,7 @@ button { font-family: inherit; }
 .panel-spots {
   position: absolute; z-index: 10;
   top: 14px; left: 14px; width: 326px;
-  max-height: calc(100% - 28px);
+  max-height: calc(100% - 76px);
   display: flex; flex-direction: column;
   overflow: hidden;
 }
@@ -245,7 +246,7 @@ button { font-family: inherit; }
 }
 .panel-light::-webkit-scrollbar { width: 8px; }
 .panel-light::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
-.light-body { padding: 12px 14px 14px; }
+.light-body { padding: 10px 13px 12px; }
 .now-spot {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   margin-bottom: 2px;
@@ -313,10 +314,10 @@ input[type="range"]::-moz-range-thumb {
 }
 .play-btn.on { background: var(--amber); border-color: var(--amber); color: #17110a; }
 
-.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
 .stat {
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
-  border-radius: 10px; padding: 7px 6px; text-align: center;
+  border-radius: 10px; padding: 6px 4px; text-align: center;
 }
 .stat b { display: block; font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; }
 .stat i { font-style: normal; font-size: 9.5px; color: var(--muted-2); letter-spacing: 0.2px; }
@@ -334,12 +335,12 @@ input[type="range"]::-moz-range-thumb {
 .light-strip .txt b { font-size: 11.5px; display: block; }
 .light-strip .txt span { font-size: 10.5px; color: var(--muted); }
 
-.compass-wrap { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.compass-wrap svg { flex: 0 0 auto; }
+.compass-wrap { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+.compass-wrap svg { flex: 0 0 auto; width: 96px; height: 96px; }
 .compass-notes { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
 .compass-notes b { color: var(--ink); }
 
-.hr { height: 1px; background: var(--line); margin: 12px 0; }
+.hr { height: 1px; background: var(--line); margin: 10px 0; }
 
 .exif-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .exif-tag {
@@ -378,10 +379,11 @@ input[type="range"]::-moz-range-thumb {
 .legend .l-arc { background: repeating-linear-gradient(90deg, #f2a33c 0 3px, transparent 3px 6px); }
 .legend .l-shadow { background: #2b2f45; }
 .map-hint {
-  position: absolute; right: 14px; bottom: 14px; z-index: 10;
-  font-size: 10.5px; color: var(--muted); padding: 7px 11px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  backdrop-filter: blur(14px); max-width: 260px;
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 10;
+  font-size: 10.5px; color: var(--muted); padding: 7px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  backdrop-filter: blur(14px); max-width: 300px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
 
 /* click probe card */
