@@ -150,13 +150,13 @@
   /** Ground overlay tint that mimics the sky's colour cast on the city. */
   function ambientTint(alt) {
     var phase = phaseOf(alt);
-    if (phase === 'day') return 'rgba(255, 255, 255, 0)';
+    if (phase === 'day') return 'rgba(12, 16, 28, 0.10)';
     if (phase === 'golden') {
       var k = clamp((alt + 1) / 7, 0, 1);
-      return 'rgba(255, 132, 48, ' + (0.16 - k * 0.11).toFixed(3) + ')';
+      return 'rgba(255, 132, 48, ' + (0.18 - k * 0.1).toFixed(3) + ')';
     }
-    if (phase === 'blue') return 'rgba(26, 44, 110, 0.30)';
-    return 'rgba(6, 10, 26, 0.56)';
+    if (phase === 'blue') return 'rgba(26, 44, 110, 0.34)';
+    return 'rgba(6, 10, 26, 0.52)';
   }
 
   function skySpec(alt) {

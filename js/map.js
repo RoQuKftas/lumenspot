@@ -212,6 +212,19 @@
     try {
       if (typeof map.setSky === 'function') map.setSky(S.skySpec(alt));
     } catch (e) { /* sky unsupported */ }
+
+    // keep the sun overlay legible through the night tint
+    var dark = alt < 6;
+    try {
+      if (map.getLayer('ls-arc')) {
+        map.setPaintProperty('ls-arc', 'line-color', dark ? '#ffdcab' : '#ffb257');
+        map.setPaintProperty('ls-arc', 'line-width', dark ? 3.2 : 2.8);
+        map.setPaintProperty('ls-ray', 'line-color', dark ? '#fff4dd' : '#ffe4b5');
+        map.setPaintProperty('ls-fan', 'fill-opacity', dark ? 0.22 : 0.17);
+        map.setPaintProperty('ls-sun', 'circle-stroke-color', dark ? '#ffd79a' : '#f2a33c');
+      }
+    } catch (e) { /* layers not ready yet */ }
+
     var veil = document.getElementById('ls-veil');
     if (veil) veil.style.background = S.ambientTint(alt);
     return spec;
