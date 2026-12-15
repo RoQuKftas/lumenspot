@@ -564,6 +564,10 @@ html[data-lang="en"] [data-lang="ko"] { display: none !important; }
   }
   .hud, .map-hint { display: none; }
   .spot-scroll { max-height: 280px; }
+  .jump-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .jump-btn { font-size: 11px; padding: 7px 4px; }
+  .play-btn { grid-column: span 2; width: 100%; height: 30px; }
+
   .probe { position: fixed; left: 12px; right: 12px; width: auto; transform: translate(0, 12px); bottom: 12px; }
   .probe.show { transform: translate(0, 0); }
   .section { padding: 40px 16px; }
