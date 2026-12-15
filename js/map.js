@@ -243,9 +243,13 @@
       type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'ring'],
       paint: { 'line-color': '#dfe6ff', 'line-width': 1, 'line-opacity': 0.18, 'line-dasharray': [2, 6] }
     });
+    add('ls-arc-case', {
+      type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'arc'],
+      paint: { 'line-color': '#080b12', 'line-width': 6, 'line-opacity': 0.32 }
+    });
     add('ls-arc', {
       type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'arc'],
-      paint: { 'line-color': '#ffb257', 'line-width': 2.4, 'line-opacity': 0.9 }
+      paint: { 'line-color': '#ffb257', 'line-width': 2.8, 'line-opacity': 0.95 }
     });
     add('ls-tick', {
       type: 'line', source: SRC, filter: ['in', ['get', 'kind'], ['literal', ['rise', 'set']]],
@@ -253,7 +257,7 @@
     });
     add('ls-fan', {
       type: 'fill', source: SRC, filter: ['==', ['get', 'kind'], 'fan'],
-      paint: { 'fill-color': '#ffcf87', 'fill-opacity': 0.13, 'fill-outline-color': 'rgba(255,207,135,0.25)' }
+      paint: { 'fill-color': '#ffcf87', 'fill-opacity': 0.17, 'fill-outline-color': 'rgba(255,207,135,0.45)' }
     });
     add('ls-shadow', {
       type: 'fill', source: 'ls-shadow',
@@ -272,9 +276,13 @@
         'fill-extrusion-opacity': 0.55
       }
     });
+    add('ls-ray-case', {
+      type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'ray'],
+      paint: { 'line-color': '#080b12', 'line-width': 5.5, 'line-opacity': 0.35 }
+    });
     add('ls-ray', {
       type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'ray'],
-      paint: { 'line-color': '#ffe4b5', 'line-width': 2.2, 'line-opacity': 0.85 }
+      paint: { 'line-color': '#ffe4b5', 'line-width': 2.6, 'line-opacity': 0.95 }
     });
     add('ls-halo', {
       type: 'circle', source: SRC, filter: ['==', ['get', 'kind'], 'sundot'],
@@ -283,8 +291,8 @@
     add('ls-sun', {
       type: 'circle', source: SRC, filter: ['==', ['get', 'kind'], 'sundot'],
       paint: {
-        'circle-color': '#fff6e3', 'circle-radius': 6,
-        'circle-stroke-color': '#f2a33c', 'circle-stroke-width': 2,
+        'circle-color': '#fff6e3', 'circle-radius': 7,
+        'circle-stroke-color': '#f2a33c', 'circle-stroke-width': 2.5,
         'circle-opacity': 1
       }
     });
