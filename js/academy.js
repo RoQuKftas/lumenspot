@@ -333,11 +333,11 @@
       id = ctx.cat === 'city' ? 'back-light' : 'three-hours';
       reason = L('태양 고도 ' + alt.toFixed(1) + '°, 골든아워 창 안입니다. 색이 가장 강한 10~20분이 지금입니다.',
         'Sun at ' + alt.toFixed(1) + '°, inside the golden window. These are the 10–20 minutes of strongest colour.');
-    } else if (alt <= 25) {
+    } else if (alt <= 45) {
       id = 'side-light';
       reason = L('태양 고도 ' + alt.toFixed(1) + '°. 그림자가 길어 형태를 설명하는 측광 구간입니다.',
         'Sun at ' + alt.toFixed(1) + '°. Long shadows and side light that explain form.');
-    } else if (alt <= 55) {
+    } else if (alt <= 62) {
       id = 'exposure';
       reason = L('태양 고도 ' + alt.toFixed(1) + '°. 대비가 강한 시간입니다. 히스토그램으로 하이라이트를 지키세요.',
         'Sun at ' + alt.toFixed(1) + '°. Contrast is strong — hold the highlights with the histogram.');

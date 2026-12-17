@@ -869,7 +869,7 @@
 
   /* ---------------- photography academy ---------------- */
   var AC = window.LSACADEMY;
-  var academyState = { lessonId: null };
+  var academyState = { lessonId: null, lastRecId: null };
   var bldVisible = true;
 
   function fmtM(m) { return m > 999 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm'; }
@@ -1037,6 +1037,7 @@
   }
 
   /** Cheap refresh: the light moved, so the recommended lesson changed. */
+  var lastAcRender = 0;
   function updateNowLesson() {
     var rec = academyRec();
     if (!rec) return;
@@ -1049,6 +1050,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('#academyNav .ac-item'), function (el) {
       el.classList.toggle('is-now', el.getAttribute('data-lesson') === rec.lesson.id);
     });
+    // The open lesson and its live diagram follow the light, but not more than
+    // once a second so a slider drag does not rebuild the section continuously.
+    var changed = academyState.lastRecId && academyState.lastRecId !== rec.lesson.id;
+    academyState.lastRecId = rec.lesson.id;
+    var now = Date.now();
+    if (now - lastAcRender > 1100 || (!lastAcRender && changed)) {
+      lastAcRender = now;
+      renderAcademy();
+    }
   }
 
   function bindAcademyBody(root) {

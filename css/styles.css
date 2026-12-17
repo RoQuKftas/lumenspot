@@ -745,6 +745,9 @@ html[data-lang="en"] [data-lang="ko"] { display: none !important; }
 
   .probe { position: fixed; left: 12px; right: 12px; width: auto; transform: translate(0, 12px); bottom: 12px; }
   .probe.show { transform: translate(0, 0); }
+  .academy-body { order: -1; }
+  .academy-nav { gap: 12px; }
+  .academy-body h3, .modal-body h3 { font-size: 19px; }
   .section { padding: 40px 16px; }
   .stat-grid { grid-template-columns: repeat(4, 1fr); }
 }

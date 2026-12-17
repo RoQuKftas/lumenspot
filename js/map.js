@@ -269,7 +269,7 @@
     }
     addUnder('ls-bshadow', {
       type: 'fill', source: 'ls-bshadow',
-      paint: { 'fill-color': '#0a1230', 'fill-opacity': 0.5, 'fill-antialias': true }
+      paint: { 'fill-color': '#0b1433', 'fill-opacity': 0.45, 'fill-antialias': true }
     });
     addUnder('ls-bshadow-edge', {
       type: 'line', source: 'ls-bshadow',
@@ -359,7 +359,7 @@
     temple: 12, shrine: 7, train_station: 14, stadium: 20, museum: 14, tower: 70,
     skyscraper: 90, bridge: 18, roof: 4, ruins: 5, yes: 11
   };
-  var MAX_BUILDINGS = 420;
+  var MAX_BUILDINGS = 340;
   var COLLECT_RADIUS = 2600;       // metres from the view centre that we even look at
   var SHADOW_CLIP = 2600;          // metres: everything further is clipped
   var SHADOW_LEN_CAP = 3800;       // metres: never project a shadow longer than this
@@ -479,7 +479,7 @@
 
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      var ring = decimate(it.ring, 14);
+      var ring = decimate(it.ring, 12);
       if (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
         ring = ring.slice(0, ring.length - 1);
       }
