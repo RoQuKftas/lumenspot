@@ -555,13 +555,25 @@
   }
 
   /** Coalesce slider-driven rebuilds so a fast drag does not queue unions. */
-  function scheduleBuildingShadows() {
+  /** Coalesce slider-driven rebuilds so a fast drag does not queue unions. */
+  var bldRetry = 0;
+  function scheduleBuildingShadows(retry) {
     if (bldTimer) return;
     bldTimer = setTimeout(function () {
       bldTimer = null;
       if (!ready) return;
-      try { bldSrc.setData(buildingShadowGeo()); } catch (e) { /* keep the previous silhouette */ }
-    }, 70);
+      var geo = null;
+      try { geo = buildingShadowGeo(); } catch (e) { return; /* keep the previous silhouette */ }
+      try { bldSrc.setData(geo); } catch (e2) { return; }
+      // Building tiles can still be streaming in on first load — ask again shortly.
+      if (!geo.features.length && overlay.showBuildings && overlay.alt > 0.6 && bldRetry < 4) {
+        bld.key = '';
+        bldRetry++;
+        scheduleBuildingShadows(true);
+      } else if (geo.features.length) {
+        bldRetry = 0;
+      }
+    }, retry ? 900 : 70);
   }
 
   /* ---------- markers ---------- */
@@ -666,7 +678,14 @@
       map.on('click', function (e) {
         if (clickCb) clickCb({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
-      map.on('zoomend', function () { bld.cacheKey = ''; bld.key = ''; rebuildOverlay(); });
+      map.on('zoomend', function () { bld.key = ''; rebuildOverlay(); });
+      map.on('idle', function () {
+        if (ready && overlay.showBuildings && overlay.alt > 0.6 && !bldStats.count && bldRetry < 4) {
+          bldRetry++;
+          bld.key = '';
+          scheduleBuildingShadows(true);
+        }
+      });
       map.on('moveend', function () {
         // arc radius depends on zoom only, but pitch/bearing changes re-frame it
         rebuildOverlay();
