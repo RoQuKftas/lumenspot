@@ -1055,7 +1055,7 @@
     var changed = academyState.lastRecId && academyState.lastRecId !== rec.lesson.id;
     academyState.lastRecId = rec.lesson.id;
     var now = Date.now();
-    if (now - lastAcRender > 1100 || (!lastAcRender && changed)) {
+    if (changed || now - lastAcRender > 1100) {
       lastAcRender = now;
       renderAcademy();
     }
