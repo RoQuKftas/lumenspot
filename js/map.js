@@ -73,7 +73,7 @@
     var h = overlay.height || 20;
     var fw = (overlay.footprint && overlay.footprint[0]) || 30;
     var fd = (overlay.footprint && overlay.footprint[1]) || 30;
-    var len = Math.min(h / Math.tan(alt * RAD), 3000);
+    var len = Math.min(350, h * 5.5, h / Math.tan(alt * RAD));
     var dir = (overlay.az + 180) % 360;
     var dx = Math.sin(dir * RAD) * len;
     var dy = Math.cos(dir * RAD) * len;
@@ -362,7 +362,8 @@
   var MAX_BUILDINGS = 340;
   var COLLECT_RADIUS = 2600;       // metres from the view centre that we even look at
   var SHADOW_CLIP = 2600;          // metres: everything further is clipped
-  var SHADOW_LEN_CAP = 3800;       // metres: never project a shadow longer than this
+  var SHADOW_LEN_CAP = 350;        // metres: never project a shadow longer than this
+  var SHADOW_MAX_RATIO = 5.5;      // max shadow length = building height * 5.5 (keeps small buildings proportional at low sun)
   var bld = { key: '', items: [] };
   var bldStats = { count: 0, max: 0, ms: 0, source: 'none' };
   var bldCb = null;
@@ -483,7 +484,7 @@
       if (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
         ring = ring.slice(0, ring.length - 1);
       }
-      var L = Math.min(SHADOW_LEN_CAP, it.h / tanAlt);
+      var L = Math.min(SHADOW_LEN_CAP, it.h * SHADOW_MAX_RATIO, it.h / tanAlt);
       var pts = [];
       var cx = 0, cy = 0;
       for (var k = 0; k < ring.length; k++) {
