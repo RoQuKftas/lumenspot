@@ -23,6 +23,19 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
   footprint and height (`length = height / tan(altitude)`, direction opposite the sun).
 - **Click anywhere** — the sun altitude, azimuth, phase and that day's evening golden hour are
   computed for the clicked coordinate, and it can be saved as "my spot".
+- **Building shadows from real footprints** — every building polygon in the vector tiles is read
+  from the `building` source-layer with its own `render_height` (falling back to `height`, `levels`
+  or a class default), extruded along the anti-sun direction by `h / tan(altitude)` and unioned
+  with polygon-clipping into a single silhouette, so overlapping shade never double-darkens. Long
+  shadows are capped at 3.8 km and clipped to a 2.6 km box, and the layer is drawn *under* the
+  extrusions so a wall occludes what it would block. It is recomputed on every time-slider step
+  (debounced 70 ms) and can be toggled from the map legend or the light panel.
+- **Photography academy** — a 4-chapter, 12-lesson course (colour temperature, sun-altitude bands,
+  golden/magic/blue windows, front/side/back light, timing a shot with building shadows, exposure,
+  aperture-shutter-ISO, CPL/ND, presets by spot type, a three-minute checklist), KO/EN, with live
+  diagrams computed from the current sun (colour-temperature marker, altitude bands, shadow-length
+  geometry). The lesson that matches the light you are looking at is highlighted, and the light
+  panel opens it in a modal.
 - 13 curated spots in 8 cities with EXIF presets and shooting tips, KO/EN toggle, showroom voting
   + leaderboard, lessons and a shooting streak (all stored in `localStorage`).
 - pSEO: `?city=seoul` views, a static city page per city under `cities/`, `sitemap.xml`,
@@ -35,11 +48,12 @@ index.html            app shell (UI + static copy for search engines)
 css/styles.css        theme
 js/sun.js             timezone-aware solar position + light/sky/phase model
 js/map.js             MapLibre init, sun overlay layers, shadow projection, markers
-js/app.js             state, i18n, panels, community, pSEO routing
+js/app.js             state, i18n, panels, academy, community, pSEO routing
+js/academy.js         photography course data (chapters, lessons, recommendation)
 js/spots-data.js      generated data bundle (do not edit)
 data/spots.json       single source of truth for cities + spots
 build.py              writes js/spots-data.js, cities/*.html, sitemap.xml, robots.txt
-vendor/               maplibre-gl 5.24.2, suncalc 1.9.0 (vendored, no CDN)
+vendor/               maplibre-gl 5.24.2, suncalc 1.9.0, polygon-clipping 0.15.7 (vendored)
 ```
 
 ## Run locally
@@ -61,9 +75,12 @@ GitHub Pages serves the `main` branch root (Settings → Pages → Deploy from a
 
 ## Notes and limits
 
-- The shadow polygon is a **geometric projection**: terrain, hills and neighbouring buildings are
-  not subtracted, and MapLibre's own light does not cast real shadows (`shadow-intensity` is not
-  implemented in any SDK yet).
+- Building shadows use the footprint and height in the tiles, so accuracy follows OpenMapTiles:
+  buildings with no `height` tag fall back to a class default, and terrain, trees and bridges are
+  not subtracted.
+- The spot marker's own shadow polygon is a **geometric projection**: terrain, hills and
+  neighbouring buildings are not subtracted, and MapLibre's own light does not cast real shadows
+  (`shadow-intensity` is not implemented in any SDK yet).
 - Map data © OpenStreetMap contributors, tiles by [OpenFreeMap](https://openfreemap.org)
   (OpenMapTiles schema), rendering by [MapLibre](https://maplibre.org). Solar maths by
   [SunCalc](https://github.com/mourner/suncalc) (BSD-2).

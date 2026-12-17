@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Pick a date and an hour: the 3D city, its shadows and the sun's ray are computed live.">
 <meta name="twitter:image" content="https://roqukftas.github.io/lumenspot/preview.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=10">
 <script>
   /* lightweight runtime diagnostics: any script/style failure shows up here */
   window.__lsErrors = [];
@@ -48,9 +48,11 @@
       "featureList": [
         "Live solar altitude, azimuth and colour temperature",
         "MapLibre 3D buildings lit by the real sun",
-        "Sun ray, sun path arc and cast-shadow projection",
+        "Cast shadows of every building, projected from its real footprint and height",
+        "Sun ray, sun path arc and subject shadow projection",
         "Click anywhere on the map to analyse the light there",
-        "Golden hour, blue hour and solar noon jump buttons"
+        "Golden hour, blue hour and solar noon jump buttons",
+        "Twelve practical photography lessons tied to the current light"
       ]
     },
     {
@@ -77,7 +79,15 @@
           "name": "Where does the shadow polygon come from?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Each spot has a subject footprint and height. The shadow is the convex hull of the footprint and the same footprint projected along the anti-sun direction by height divided by tan(altitude). It is a geometric projection on the ground, not a terrain-aware shadow map, so hills and neighbouring buildings are not subtracted."
+            "text": "Every building in the vector tiles is projected along the anti-sun direction by its own height divided by tan(altitude), using the real roof outline from the map data. The projections are merged into one silhouette so overlapping shade does not double-darken. The spot marker's own shadow is a simpler convex projection of its footprint and height."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is in the photography academy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four chapters and twelve lessons: colour temperature and white balance, what each sun-altitude band does, reading the golden, magic and blue windows, front, side and back light, timing a shot with building shadows, exposure and the histogram, aperture-shutter-ISO, CPL and ND filters, presets by spot type, and a three-minute pre-shoot checklist. The lesson that fits the light you are looking at is highlighted automatically."
           }
         },
         {
@@ -115,8 +125,9 @@
   <nav class="topnav" aria-label="sections">
     <a href="#map" data-i18n="nav.map">지도</a>
     <a href="#cities" data-i18n="nav.cities">도시</a>
+    <a href="#academy" data-i18n="nav.academy">강의</a>
     <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
-    <a href="#learn" data-i18n="nav.learn">레슨</a>
+    <a href="#learn" data-i18n="nav.practice">연습</a>
     <a href="#guide" data-i18n="nav.guide">가이드</a>
   </nav>
   <div class="topbar-right">
@@ -225,6 +236,15 @@
         </div>
       </div>
 
+      <button class="lesson-cta" type="button" id="nowLessonBtn">
+        <span class="lc-ico" aria-hidden="true">🎓</span>
+        <span class="lc-txt">
+          <b data-i18n="panel.lesson">지금 빛에 맞는 강의</b>
+          <span id="nowLessonTitle">-</span>
+        </span>
+        <span class="lc-arrow" aria-hidden="true">→</span>
+      </button>
+
       <div class="compass-wrap">
         <svg id="compass" viewBox="0 0 132 132" width="118" height="118" aria-label="sun compass">
           <circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
@@ -246,6 +266,11 @@
       </div>
 
       <div class="hr"></div>
+
+      <div class="layer-row">
+        <span data-i18n="layer.bld">건물 그림자 표시</span>
+        <button class="toggle-switch active" type="button" id="bldToggle2" role="switch" aria-checked="true" aria-label="building shadows"><span></span></button>
+      </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <span class="mono muted" style="font-size:10px;" data-i18n="exif.title">카메라 세팅 (EXIF)</span>
@@ -270,7 +295,11 @@
       <span><i class="l-sun"></i><span data-i18n="legend.ray">태양 광선</span></span>
       <span><i class="l-arc"></i><span data-i18n="legend.arc">태양 궤적</span></span>
       <span><i class="l-shadow"></i><span data-i18n="legend.shadow">투영 그림자</span></span>
+      <button class="legend-btn active" type="button" id="bldToggle" aria-pressed="true">
+        <i class="l-bld"></i><span data-i18n="legend.bld">건물 그림자</span>
+      </button>
     </div>
+    <div class="hud-note mono" id="bldNote"></div>
   </div>
   <div class="map-hint" data-i18n="map.hint">지도를 클릭하면 그 지점의 빛을 계산합니다</div>
 
@@ -296,6 +325,16 @@
   </div>
 </main>
 
+<div class="modal" id="academyModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalKicker">
+    <div class="modal-head">
+      <span class="mono muted" id="modalKicker">ACADEMY</span>
+      <button class="probe-x" type="button" id="modalClose" aria-label="close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <section class="section" id="cities">
   <div class="section-head">
     <p class="eyebrow" data-i18n="cities.eyebrow">DESTINATIONS</p>
@@ -303,6 +342,28 @@
     <p class="lead" data-i18n="cities.lead">각 도시 페이지에서 그날의 골든아워와 출사지별 EXIF 프리셋을 확인하고, 3D 지도에서 바로 빛을 확인하세요.</p>
   </div>
   <div class="city-grid" id="cityGrid"></div>
+</section>
+
+<section class="section" id="academy">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="academy.eyebrow">ACADEMY</p>
+    <h2 data-i18n="academy.h2">사진 강의 — 빛의 시간을 설계하는 법</h2>
+    <p class="lead" data-i18n="academy.lead">색온도·태양 고도·광선 방향·카메라 세팅을 12개 강의로 정리했습니다. 위의 3D 지도에서 지금 보고 있는 빛에 맞는 강의가 자동으로 강조됩니다.</p>
+  </div>
+
+  <div class="academy-now" id="academyNow">
+    <div class="an-tag" data-i18n="academy.now">지금 이 빛</div>
+    <div class="an-body">
+      <b id="academyNowTitle">-</b>
+      <span id="academyNowReason">-</span>
+    </div>
+    <button class="btn btn-primary" type="button" id="academyNowOpen" data-i18n="academy.open">이 강의 열기</button>
+  </div>
+
+  <div class="academy-grid">
+    <nav class="academy-nav" id="academyNav" aria-label="academy chapters"></nav>
+    <article class="academy-body" id="academyBody"></article>
+  </div>
 </section>
 
 <section class="section" id="showroom">
@@ -425,8 +486,9 @@
   </div>
   <div class="links">
     <a href="#cities" data-i18n="nav.cities">도시</a>
+    <a href="#academy" data-i18n="nav.academy">강의</a>
     <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
-    <a href="#learn" data-i18n="nav.learn">레슨</a>
+    <a href="#learn" data-i18n="nav.practice">연습</a>
     <a href="#guide" data-i18n="nav.guide">가이드</a>
     <a href="sitemap.xml">sitemap</a>
   </div>
@@ -434,9 +496,11 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/suncalc.js"></script>
-<script src="js/sun.js?v=9"></script>
-<script src="js/spots-data.js?v=9"></script>
-<script src="js/map.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="vendor/polygon-clipping.js"></script>
+<script src="js/sun.js?v=10"></script>
+<script src="js/spots-data.js?v=10"></script>
+<script src="js/academy.js?v=10"></script>
+<script src="js/map.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@ CITY_BODY = """
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
     </div>
   </div>
-  <div class="links"><a href="../sitemap.xml">sitemap</a></div>
+  <div class="links"><a href="../#academy"><span data-lang="ko">사진 강의</span><span data-lang="en">Academy</span></a><a href="../sitemap.xml">sitemap</a></div>
 </footer>
 
 <script src="../vendor/suncalc.js"></script>

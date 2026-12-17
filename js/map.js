@@ -19,7 +19,7 @@
     height: 22, footprint: [44, 20],
     alt: 0, az: 180,
     dateStr: '2026-12-15', tz: 'Asia/Seoul',
-    showProxy: true, showShadow: true, showArc: true
+    showProxy: true, showShadow: true, showArc: true, showBuildings: true
   };
   var arcCache = { key: '', geo: null };
 
@@ -191,6 +191,8 @@
       ? { type: 'FeatureCollection', features: [sg] }
       : { type: 'FeatureCollection', features: [] });
 
+    scheduleBuildingShadows();
+
     proxySrc.setData(overlay.showProxy
       ? { type: 'FeatureCollection', features: [proxyGeo()] }
       : { type: 'FeatureCollection', features: [] });
@@ -198,6 +200,7 @@
 
   var proxySrc = { setData: function () {} };
   var shadowSrc = { setData: function () {} };
+  var bldSrc = { setData: function () {} };
 
   function applyLight(alt, az) {
     var spec = S.mapLight(alt, az);
@@ -240,6 +243,9 @@
     if (!map.getSource('ls-shadow')) {
       map.addSource('ls-shadow', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     }
+    if (!map.getSource('ls-bshadow')) {
+      map.addSource('ls-bshadow', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    }
     // insert under the first symbol layer so place labels stay on top
     var layers = map.getStyle().layers || [];
     var firstSymbol = null;
@@ -251,6 +257,24 @@
       if (map.getLayer(id)) return;
       if (firstSymbol) map.addLayer(spec, firstSymbol); else map.addLayer(spec);
     }
+
+    // real building silhouettes: drawn directly under the extruded buildings so
+    // a wall occludes the shadow it would really block; the sun arc and ray are
+    // added afterwards and therefore stay readable on top of the shade.
+    var under3d = map.getLayer('building-3d') ? 'building-3d' : firstSymbol;
+    function addUnder(id, spec) {
+      spec.id = id;
+      if (map.getLayer(id)) return;
+      if (under3d) map.addLayer(spec, under3d); else map.addLayer(spec);
+    }
+    addUnder('ls-bshadow', {
+      type: 'fill', source: 'ls-bshadow',
+      paint: { 'fill-color': '#0a1230', 'fill-opacity': 0.5, 'fill-antialias': true }
+    });
+    addUnder('ls-bshadow-edge', {
+      type: 'line', source: 'ls-bshadow',
+      paint: { 'line-color': '#8fa7ff', 'line-width': 0.8, 'line-opacity': 0.22 }
+    });
 
     add('ls-ring', {
       type: 'line', source: SRC, filter: ['==', ['get', 'kind'], 'ring'],
@@ -280,6 +304,7 @@
       type: 'line', source: 'ls-shadow',
       paint: { 'line-color': '#9fb4ff', 'line-width': 1, 'line-opacity': 0.35, 'line-dasharray': [3, 3] }
     });
+
     add('ls-proxy', {
       type: 'fill-extrusion', source: 'ls-proxy',
       paint: {
@@ -318,6 +343,225 @@
       } catch (e) {}
       try { map.setLayerZoomRange('building-3d', 13.2, 24); } catch (e) {}
     }
+  }
+
+  /* ------------------------------------------------------------------
+   * Real building footprints: every building polygon visible in the
+   * vector tiles is extruded along the anti-sun direction by its own
+   * height / tan(altitude), then unioned into one silhouette so that
+   * overlapping shadows do not double-darken.
+   * ------------------------------------------------------------------ */
+  var DEFAULT_H = {
+    apartments: 21, residential: 9, house: 7, detached: 7, terrace: 8, dormitory: 12,
+    commercial: 15, retail: 9, office: 26, hotel: 30, industrial: 11, warehouse: 10,
+    garage: 9, garage_boxes: 4, parking: 8, school: 12, university: 15, hospital: 22,
+    government: 16, public: 12, church: 18, chapel: 9, cathedral: 34, mosque: 20,
+    temple: 12, shrine: 7, train_station: 14, stadium: 20, museum: 14, tower: 70,
+    skyscraper: 90, bridge: 18, roof: 4, ruins: 5, yes: 11
+  };
+  var MAX_BUILDINGS = 420;
+  var COLLECT_RADIUS = 2600;       // metres from the view centre that we even look at
+  var SHADOW_CLIP = 2600;          // metres: everything further is clipped
+  var SHADOW_LEN_CAP = 3800;       // metres: never project a shadow longer than this
+  var bld = { key: '', items: [] };
+  var bldStats = { count: 0, max: 0, ms: 0, source: 'none' };
+  var bldCb = null;
+  var bldTimer = null;
+
+  function buildingH(p) {
+    var h = NaN;
+    if (p) {
+      if (typeof p.render_height === 'number') h = p.render_height;
+      else if (p.render_height != null && p.render_height !== '') h = parseFloat(p.render_height);
+      if (!isFinite(h) && p.height != null && p.height !== '') h = parseFloat(p.height);
+      if (!isFinite(h) && p.levels != null) h = parseFloat(p.levels) * 3.1;
+      if (!isFinite(h)) h = DEFAULT_H[p.building || p['building:use'] || 'yes'] || 11;
+    }
+    return clamp(isFinite(h) ? h : 11, 3, 460);
+  }
+
+  function ringAreaM2(ring, cosLat) {
+    var x0 = ring[0][0], y0 = ring[0][1];
+    var s = 0;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = (ring[i][0] - x0) * 111320 * cosLat, yi = (ring[i][1] - y0) * 110540;
+      var xj = (ring[j][0] - x0) * 111320 * cosLat, yj = (ring[j][1] - y0) * 110540;
+      s += xj * yi - xi * yj;
+    }
+    return Math.abs(s / 2);
+  }
+
+  /** Footprints + heights of the buildings currently loaded around the view. */
+  function collectBuildings() {
+    if (!map) return bld.items;
+    var c = map.getCenter();
+    var key = map.getZoom().toFixed(1) + '|' + c.lat.toFixed(3) + '|' + c.lng.toFixed(3) + '|' + Math.round(map.getBearing() / 20);
+    if (bld.key === key) return bld.items;
+    var feats = [];
+    try {
+      feats = map.querySourceFeatures('openmaptiles', { sourceLayer: 'building' }) || [];
+    } catch (e) { feats = []; }
+    var cosLat = Math.cos(c.lat * RAD);
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < feats.length; i++) {
+      var f = feats[i];
+      var g = f && f.geometry;
+      var p = (f && f.properties) || {};
+      if (!g || p.hide_3d) continue;
+      var polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null;
+      if (!polys) continue;
+      var h = buildingH(p);
+      for (var j = 0; j < polys.length; j++) {
+        var ring = polys[j] && polys[j][0];
+        if (!ring || ring.length < 4) continue;
+        var sig = ring.length + '|' + ring[0][0].toFixed(5) + '|' + ring[0][1].toFixed(5) + '|' + Math.round(h);
+        if (seen[sig]) continue;
+        if (ringAreaM2(ring, cosLat) < 40) continue;   // skip sheds, bus stops and tile noise
+        var dx = (ring[0][0] - c.lng) * 111320 * cosLat;
+        var dy = (ring[0][1] - c.lat) * 110540;
+        if (Math.sqrt(dx * dx + dy * dy) > COLLECT_RADIUS) continue;
+        seen[sig] = 1;
+        items.push({ ring: ring, h: h });
+      }
+    }
+    items.sort(function (a, b) { return b.h - a.h; });
+    if (items.length > MAX_BUILDINGS) items = items.slice(0, MAX_BUILDINGS);
+    bld = { key: key, items: items };
+    return items;
+  }
+
+  function decimate(ring, max) {
+    if (ring.length <= max) return ring;
+    var step = Math.ceil(ring.length / max);
+    var out = [];
+    for (var i = 0; i < ring.length; i += step) out.push(ring[i]);
+    return out;
+  }
+
+  function emptyFC() { return { type: 'FeatureCollection', features: [] }; }
+
+  /** Union in chunks: keeps each sweep small and the recursion shallow. */
+  function unionAll(pc, polys) {
+    var CHUNK = 80;
+    if (polys.length <= 160) return pc.union(polys);
+    var acc = null;
+    for (var i = 0; i < polys.length; i += CHUNK) {
+      var part = polys.slice(i, i + CHUNK);
+      acc = acc ? pc.union(acc, part) : pc.union(part);
+    }
+    return acc;
+  }
+
+  function buildingShadowGeo() {
+    var t0 = (global.performance && performance.now) ? performance.now() : 0;
+    var alt = overlay.alt;
+    bldStats = { count: 0, max: 0, ms: 0, source: 'none' };
+    if (!overlay.showBuildings || !(alt > 0.6)) {
+      if (bldCb) bldCb(bldStats);
+      return emptyFC();
+    }
+    var lat0 = overlay.lat, lng0 = overlay.lng;
+    var cosLat = Math.cos(lat0 * RAD);
+    var kx = 111320 * cosLat, ky = 110540;
+    var items = collectBuildings();
+    if (!items.length) {
+      if (bldCb) bldCb(bldStats);
+      return emptyFC();
+    }
+    var tanAlt = Math.tan(alt * RAD);
+    var dir = (overlay.az + 180) % 360;
+    var vx = Math.sin(dir * RAD), vy = Math.cos(dir * RAD);
+    var polys = [];
+    var maxLen = 0;
+    var used = 0;
+    var cull2 = SHADOW_CLIP * SHADOW_CLIP;
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var ring = decimate(it.ring, 14);
+      if (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
+        ring = ring.slice(0, ring.length - 1);
+      }
+      var L = Math.min(SHADOW_LEN_CAP, it.h / tanAlt);
+      var pts = [];
+      var cx = 0, cy = 0;
+      for (var k = 0; k < ring.length; k++) {
+        var px = (ring[k][0] - lng0) * kx;
+        var py = (ring[k][1] - lat0) * ky;
+        pts.push([px, py]);
+        cx += px; cy += py;
+      }
+      if (pts.length < 3) continue;
+      cx /= pts.length; cy /= pts.length;
+      var d2 = cx * cx + cy * cy;
+      // a building may sit outside the clip box but still cast into it
+      if (d2 > cull2) {
+        var dist = Math.sqrt(d2);
+        if (dist - L > SHADOW_CLIP * 0.5) continue;
+      }
+      var shifted = [];
+      for (var m = 0; m < pts.length; m++) shifted.push([pts[m][0] + vx * L, pts[m][1] + vy * L]);
+      var hull = convexHull(pts.concat(shifted));
+      if (hull.length < 3) continue;
+      hull.push(hull[0]);
+      polys.push([hull]);
+      used++;
+      if (L > maxLen) maxLen = L;
+    }
+
+    var merged = polys;
+    var pc = global.polygonClipping;
+    if (pc && polys.length > 1) {
+      try {
+        merged = unionAll(pc, polys);
+        bldStats.source = 'union';
+      } catch (e) {
+        merged = polys;
+        bldStats.source = 'fallback';
+      }
+      if (bldStats.source === 'union') {
+        try {
+          var box = [[-SHADOW_CLIP, -SHADOW_CLIP], [SHADOW_CLIP, -SHADOW_CLIP],
+            [SHADOW_CLIP, SHADOW_CLIP], [-SHADOW_CLIP, SHADOW_CLIP], [-SHADOW_CLIP, -SHADOW_CLIP]];
+          merged = pc.intersection(merged, [box]);
+        } catch (e2) { /* keep the unclipped union rather than dropping to raw polygons */ }
+      }
+    } else if (polys.length === 1) {
+      bldStats.source = 'single';
+    }
+
+    var features = [];
+    for (var a = 0; a < merged.length; a++) {
+      var poly = merged[a];
+      var rings = [];
+      for (var b = 0; b < poly.length; b++) {
+        var r = poly[b];
+        if (!r || r.length < 3) continue;
+        var out = [];
+        for (var q = 0; q < r.length; q++) out.push([lng0 + r[q][0] / kx, lat0 + r[q][1] / ky]);
+        if (out.length && (out[0][0] !== out[out.length - 1][0] || out[0][1] !== out[out.length - 1][1])) out.push(out[0]);
+        rings.push(out);
+      }
+      if (!rings.length) continue;
+      features.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: rings } });
+    }
+
+    bldStats.count = used;
+    bldStats.max = Math.round(maxLen);
+    bldStats.ms = Math.round(((global.performance && performance.now) ? performance.now() : 0) - t0);
+    if (bldCb) bldCb(bldStats);
+    return { type: 'FeatureCollection', features: features };
+  }
+
+  /** Coalesce slider-driven rebuilds so a fast drag does not queue unions. */
+  function scheduleBuildingShadows() {
+    if (bldTimer) return;
+    bldTimer = setTimeout(function () {
+      bldTimer = null;
+      if (!ready) return;
+      try { bldSrc.setData(buildingShadowGeo()); } catch (e) { /* keep the previous silhouette */ }
+    }, 70);
   }
 
   /* ---------- markers ---------- */
@@ -414,6 +658,7 @@
         addLayers();
         proxySrc = map.getSource('ls-proxy');
         shadowSrc = map.getSource('ls-shadow');
+        bldSrc = map.getSource('ls-bshadow');
         rebuildOverlay();
         resolve(map);
       });
@@ -421,7 +666,7 @@
       map.on('click', function (e) {
         if (clickCb) clickCb({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
-      map.on('zoomend', function () { rebuildOverlay(); });
+      map.on('zoomend', function () { bld.cacheKey = ''; bld.key = ''; rebuildOverlay(); });
       map.on('moveend', function () {
         // arc radius depends on zoom only, but pitch/bearing changes re-frame it
         rebuildOverlay();
@@ -466,6 +711,8 @@
     flyTo: flyTo,
     easeTo: easeTo,
     onMapClick: function (cb) { clickCb = cb; },
+    onBuildings: function (cb) { bldCb = cb; if (bldStats.count) cb(bldStats); },
+    buildingStats: function () { return bldStats; },
     isReady: function () { return ready; },
     beamRadius: beamRadius
   };

@@ -12,6 +12,7 @@
     ko: {
       'brand.sub': 'PHOTO SPOTS · 3D SUN',
       'nav.map': '지도', 'nav.cities': '도시', 'nav.showroom': '쇼룸', 'nav.learn': '레슨', 'nav.guide': '가이드',
+      'nav.academy': '강의', 'nav.practice': '연습',
       'hero.h1': '빛을 먼저 보고, 그다음 셔터를 누른다',
       'hero.sub': '13개 출사지의 실제 태양 고도·방위각·그림자를 3D 지도 위에서 계산합니다. 시간을 움직이면 도시의 빛이 함께 움직입니다.',
       'hero.m1': '출사지', 'hero.m2': '도시', 'hero.m3': '건물·그림자', 'hero.m4': 'API 키',
@@ -26,7 +27,15 @@
       'exif.title': '카메라 세팅 (EXIF)',
       'act.save': '스팟 저장', 'act.saved': '저장됨', 'act.maps': '지도 앱',
       'act.pro': 'PRO 미리보기 — 잠긴 EXIF 열기',
-      'legend.ray': '태양 광선', 'legend.arc': '태양 궤적', 'legend.shadow': '투영 그림자',
+      'legend.ray': '태양 광선', 'legend.arc': '태양 궤적', 'legend.shadow': '투영 그림자', 'legend.bld': '건물 그림자',
+      'layer.bld': '건물 그림자 표시',
+      'panel.lesson': '지금 빛에 맞는 강의',
+      'academy.eyebrow': 'ACADEMY', 'academy.h2': '사진 강의 — 빛의 시간을 설계하는 법',
+      'academy.lead': '색온도·태양 고도·광선 방향·카메라 세팅을 12개 강의로 정리했습니다. 위의 3D 지도에서 지금 보고 있는 빛에 맞는 강의가 자동으로 강조됩니다.',
+      'academy.now': '지금 이 빛', 'academy.open': '이 강의 열기',
+      'academy.goal': '목표', 'academy.points': '핵심', 'academy.table': '한눈에 보기', 'academy.practice': '연습 과제',
+      'academy.min': '분', 'academy.nowBadge': '지금', 'academy.jump': '이 빛으로 지도 보기',
+      'academy.bldOn': '주변 건물 {n}동 · 가장 긴 그림자 {m}', 'academy.bldOff': '태양이 지평선 아래입니다 — 지금은 그림자가 없습니다',
       'probe.title': '이 지점의 빛', 'probe.phase': '빛 상태', 'probe.golden': '저녁 골든', 'probe.point': '지도 지점',
       'probe.add': '이 지점을 내 스팟으로', 'probe.jump': '이 지점으로 이동',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': '도시별 출사지',
@@ -75,6 +84,7 @@
     en: {
       'brand.sub': 'PHOTO SPOTS · 3D SUN',
       'nav.map': 'Map', 'nav.cities': 'Cities', 'nav.showroom': 'Showroom', 'nav.learn': 'Learn', 'nav.guide': 'Guide',
+      'nav.academy': 'Academy', 'nav.practice': 'Practice',
       'hero.h1': 'Read the light first. Then press the shutter.',
       'hero.sub': 'Real solar altitude, azimuth and cast shadows for 13 photo spots, computed on a 3D map. Move the clock and the city relights itself.',
       'hero.m1': 'spots', 'hero.m2': 'cities', 'hero.m3': 'buildings & shadows', 'hero.m4': 'API keys',
@@ -89,7 +99,15 @@
       'exif.title': 'Camera settings (EXIF)',
       'act.save': 'Save spot', 'act.saved': 'Saved', 'act.maps': 'Open in Maps',
       'act.pro': 'PRO preview — unlock locked EXIF',
-      'legend.ray': 'Sun ray', 'legend.arc': 'Sun path', 'legend.shadow': 'Cast shadow',
+      'legend.ray': 'Sun ray', 'legend.arc': 'Sun path', 'legend.shadow': 'Cast shadow', 'legend.bld': 'Building shade',
+      'layer.bld': 'Building shadows',
+      'panel.lesson': 'Lesson for this light',
+      'academy.eyebrow': 'ACADEMY', 'academy.h2': 'Photography academy — designing the light',
+      'academy.lead': 'Twelve lessons on colour temperature, sun altitude, the direction of light and camera settings. On the 3D map above, the lesson that matches the light you are looking at is highlighted automatically.',
+      'academy.now': 'This light, now', 'academy.open': 'Open this lesson',
+      'academy.goal': 'Goal', 'academy.points': 'Key points', 'academy.table': 'At a glance', 'academy.practice': 'Practice task',
+      'academy.min': ' min', 'academy.nowBadge': 'now', 'academy.jump': 'Open the map at this light',
+      'academy.bldOn': '{n} buildings · longest shadow {m}', 'academy.bldOff': 'The sun is below the horizon — no shadows now',
       'probe.title': 'Light at this point', 'probe.phase': 'Phase', 'probe.golden': 'Evening golden', 'probe.point': 'Map point',
       'probe.add': 'Add as my spot', 'probe.jump': 'Move the map here',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': 'Photo spots by city',
@@ -374,6 +392,7 @@
       alt: alt, az: az, dateStr: state.date, tz: c.point.tz
     });
     window.LSMap.highlight(state.probe ? null : spot.id);
+    updateNowLesson();
   }
 
   function updateProbeUI(c) {
@@ -462,6 +481,7 @@
     renderShowroom();
     renderLessons();
     renderStreak();
+    renderAcademy();
     updateLightUI();
     updateMeta();
   }
@@ -611,6 +631,46 @@
     // streak
     $('checkInBtn').addEventListener('click', checkIn);
 
+    // academy
+    var nowBtn = $('nowLessonBtn');
+    if (nowBtn) {
+      nowBtn.addEventListener('click', function () {
+        var rec = academyRec();
+        if (rec) openLessonModal(rec.lesson.id);
+      });
+    }
+    var nowOpen = $('academyNowOpen');
+    if (nowOpen) {
+      nowOpen.addEventListener('click', function () {
+        var rec = academyRec();
+        if (rec) openLessonModal(rec.lesson.id);
+      });
+    }
+    var mClose = $('modalClose');
+    if (mClose) mClose.addEventListener('click', closeLessonModal);
+    var modal = $('academyModal');
+    if (modal) {
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeLessonModal(); });
+    }
+
+    // building shadows toggle
+    function setBldVisible(v) {
+      bldVisible = v;
+      ['bldToggle', 'bldToggle2'].forEach(function (id) {
+        var b = $(id);
+        if (!b) return;
+        b.classList.toggle('active', v);
+        b.setAttribute('aria-pressed', v ? 'true' : 'false');
+        b.setAttribute('aria-checked', v ? 'true' : 'false');
+      });
+      window.LSMap.setOverlay({ showBuildings: v });
+    }
+    ['bldToggle', 'bldToggle2'].forEach(function (id) {
+      var btn = $(id);
+      if (btn) btn.addEventListener('click', function () { setBldVisible(!bldVisible); });
+    });
+    window.LSMap.onBuildings(function (st) { renderBldNote(st); });
+
     // map click probe
     window.LSMap.onMapClick(function (ll) {
       state.probe = { lat: ll.lat, lng: ll.lng };
@@ -619,6 +679,7 @@
 
     // keyboard: arrows move time
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLessonModal();
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         var d = e.key === 'ArrowRight' ? 5 : -5;
@@ -804,6 +865,249 @@
     s.last = today;
     localStorage.setItem('ls.streak', JSON.stringify(s));
     renderStreak();
+  }
+
+  /* ---------------- photography academy ---------------- */
+  var AC = window.LSACADEMY;
+  var academyState = { lessonId: null };
+  var bldVisible = true;
+
+  function fmtM(m) { return m > 999 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm'; }
+
+  function renderBldNote(st) {
+    var el = $('bldNote');
+    if (!el) return;
+    if (!st || !st.count) {
+      el.textContent = T('academy.bldOff');
+      el.classList.add('off');
+      return;
+    }
+    el.classList.remove('off');
+    el.textContent = T('academy.bldOn').replace('{n}', st.count).replace('{m}', fmtM(st.max));
+  }
+
+  function loc(o) {
+    if (o == null) return '';
+    if (typeof o === 'string') return o;
+    return state.lang === 'en' ? (o.en || o.ko || '') : (o.ko || o.en || '');
+  }
+
+  function acPhase() {
+    if (!lastSun) return { alt: 0, phase: 'day', cat: (currentSpot() || {}).cat };
+    var k = lastSun.key;
+    var phase = k === 'day' ? 'day' : k === 'night' ? 'night'
+      : (k === 'amGolden' || k === 'pmGolden') ? 'golden' : 'blue';
+    return { alt: lastSun.pos.altitude, phase: phase, cat: (currentSpot() || {}).cat };
+  }
+
+  function academyRec() {
+    if (!AC) return null;
+    return AC.recommend(acPhase());
+  }
+
+  function kelvinDiagram(sun) {
+    var k = Math.max(1900, Math.min(10000, sun.kelvin || 5500));
+    var pct = (Math.log(k / 1900) / Math.log(10000 / 1900)) * 100;
+    return '<figure class="ac-diagram">' +
+      '<div class="kd-bar"><span class="kd-dot" style="left:' + pct.toFixed(1) + '%"></span></div>' +
+      '<div class="kd-ticks mono"><span>1,900K</span><span>3,500K</span><span>5,500K</span><span>7,500K</span><span>10,000K</span></div>' +
+      '<figcaption class="mono">' + (state.lang === 'en'
+        ? 'This moment: ' + Math.round(sun.kelvin) + 'K at ' + sun.alt.toFixed(1) + '° altitude'
+        : '지금 이 순간: ' + Math.round(sun.kelvin) + 'K · 태양 고도 ' + sun.alt.toFixed(1) + '°') + '</figcaption></figure>';
+  }
+
+  function altitudeDiagram(sun) {
+    var bands = [
+      { lo: 0, hi: 10, ko: '0–10°', en: '0–10°', ko2: '긴 그림자·실루엣', en2: 'Long shadows' },
+      { lo: 10, hi: 30, ko: '10–30°', en: '10–30°', ko2: '질감·입체', en2: 'Texture and form' },
+      { lo: 30, hi: 60, ko: '30–60°', en: '30–60°', ko2: '강한 대비', en2: 'Hard contrast' },
+      { lo: 60, hi: 90, ko: '60°+', en: '60°+', ko2: '탑라이트', en2: 'Top light' }
+    ];
+    var alt = Math.max(0, Math.min(90, sun.alt));
+    return '<figure class="ac-diagram">' +
+      '<div class="ad-bands">' + bands.map(function (b) {
+        var on = alt >= b.lo && (alt < b.hi || b.hi === 90);
+        return '<div class="ad-band' + (on ? ' on' : '') + '"><b class="mono">' + loc(b) + '</b><span>' + (state.lang === 'en' ? b.en2 : b.ko2) + '</span></div>';
+      }).join('') + '</div>' +
+      '<figcaption class="mono">' + (state.lang === 'en'
+        ? 'Sun altitude now: ' + sun.alt.toFixed(1) + '°'
+        : '지금 태양 고도: ' + sun.alt.toFixed(1) + '°') + '</figcaption></figure>';
+  }
+
+  function shadowDiagram(sun) {
+    var alt = Math.max(1, Math.min(85, sun.alt || 1));
+    var h = 30;
+    var len = h / Math.tan(alt * S.RAD);
+    var shown = Math.min(len, 220);
+    var scale = 250 / 220;               // px per metre
+    var bw = 26 * scale, bh = h * scale;
+    var sx = 46, ground = 108;
+    var sl = shown * scale;
+    var label = len > 999 ? (len / 1000).toFixed(1) + 'km' : Math.round(len) + 'm';
+    return '<figure class="ac-diagram">' +
+      '<svg viewBox="0 0 330 124" role="img" aria-label="building shadow diagram">' +
+      '<line x1="0" y1="' + ground + '" x2="330" y2="' + ground + '" stroke="rgba(255,255,255,.25)" stroke-width="1"/>' +
+      '<rect x="' + sx + '" y="' + (ground - bh) + '" width="' + bw + '" height="' + bh + '" fill="#f2a33c" opacity=".85"/>' +
+      '<text x="' + (sx + bw / 2) + '" y="' + (ground - bh - 6) + '" text-anchor="middle" fill="#f2a33c" font-size="9" font-family="monospace">30m</text>' +
+      '<line x1="' + (sx + bw) + '" y1="' + ground + '" x2="' + (sx + bw + sl) + '" y2="' + ground + '" stroke="#0a1230" stroke-width="7" stroke-linecap="round"/>' +
+      '<line x1="' + (sx + bw + sl) + '" y1="' + ground + '" x2="' + (sx + bw + sl) + '" y2="' + (ground - 14) + '" stroke="#8fa7ff" stroke-width="1" stroke-dasharray="2 2"/>' +
+      '<text x="' + Math.min(322, sx + bw + sl) + '" y="' + (ground - 18) + '" text-anchor="end" fill="#9fb4ff" font-size="9" font-family="monospace">' + label + '</text>' +
+      '<line x1="' + (sx + bw) + '" y1="' + (ground - bh) + '" x2="' + (sx + bw + 70) + '" y2="' + (ground - bh - 42) + '" stroke="#ffcf87" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+      '<circle cx="' + (sx + bw + 74) + '" cy="' + (ground - bh - 45) + '" r="4" fill="#ffcf87"/>' +
+      '<text x="' + (sx + bw + 84) + '" y="' + (ground - bh - 42) + '" fill="#ffcf87" font-size="9" font-family="monospace">' + alt.toFixed(0) + '°</text>' +
+      '</svg>' +
+      '<figcaption class="mono">' + (state.lang === 'en'
+        ? 'A 30 m building casts ' + label + ' at ' + alt.toFixed(1) + '° — L = h ÷ tan(α)'
+        : '높이 30m 건물이 고도 ' + alt.toFixed(1) + '°에서 ' + label + ' 그림자를 만듭니다 — L = h ÷ tan(α)') + '</figcaption></figure>';
+  }
+
+  function diagramHtml(kind, sun) {
+    if (kind === 'kelvin') return kelvinDiagram(sun);
+    if (kind === 'altitude') return altitudeDiagram(sun);
+    if (kind === 'shadow') return shadowDiagram(sun);
+    return '';
+  }
+
+  function lessonBodyHtml(l, opts) {
+    opts = opts || {};
+    var rec = academyRec();
+    var sun = lastSun ? { alt: lastSun.pos.altitude, az: lastSun.pos.azimuth, kelvin: lastSun.spec.kelvin } : { alt: 0, az: 180, kelvin: 5500 };
+    var h = '';
+    h += '<div class="ac-head">';
+    h += '<div class="ac-tags"><span>' + escapeHtml(loc(l.level)) + '</span><span>' + l.mins + T('academy.min') + '</span>';
+    if (rec && rec.lesson.id === l.id) h += '<span class="now">' + T('academy.nowBadge') + '</span>';
+    h += '</div>';
+    h += '<h3>' + escapeHtml(loc(l.title)) + '</h3>';
+    h += '<p class="ac-kicker">' + escapeHtml(loc(l.kicker)) + '</p></div>';
+    h += '<div class="ac-goal"><b>' + T('academy.goal') + '</b><p>' + escapeHtml(loc(l.goal)) + '</p></div>';
+    h += '<div class="ac-sec-title">' + T('academy.points') + '</div>';
+    h += '<ul class="ac-points">' + l.points.map(function (p) { return '<li>' + escapeHtml(loc(p)) + '</li>'; }).join('') + '</ul>';
+    if (l.table) {
+      h += '<div class="ac-sec-title">' + T('academy.table') + '</div>';
+      h += '<div class="ac-table-wrap"><table class="ac-table"><thead><tr>' +
+        l.table.head.map(function (c) { return '<th>' + escapeHtml(loc(c)) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        l.table.rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + escapeHtml(loc(c)) + '</td>'; }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+    if (l.diagram) h += diagramHtml(l.diagram, sun);
+    h += '<div class="ac-practice"><b>' + T('academy.practice') + '</b><p>' + escapeHtml(loc(l.practice)) + '</p></div>';
+    h += '<div class="ac-actions"><button class="btn btn-primary" type="button" data-ac-jump="' + l.id + '">' + T('academy.jump') + '</button>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderAcademy() {
+    if (!AC || !$('academyNav')) return;
+    var rec = academyRec();
+    if (!academyState.lessonId) academyState.lessonId = rec ? rec.lesson.id : AC.lessons[0].id;
+    if (rec) {
+      $('academyNowTitle').textContent = loc(rec.lesson.title);
+      $('academyNowReason').textContent = loc(rec.reason);
+      var nlt = $('nowLessonTitle');
+      if (nlt) nlt.textContent = loc(rec.lesson.title);
+    }
+    var nav = $('academyNav');
+    nav.innerHTML = AC.chapters.map(function (ch) {
+      var ls = AC.lessons.filter(function (l) { return l.chapter === ch.id; });
+      return '<div class="ac-chapter">' +
+        '<div class="ac-ch-head"><b>' + escapeHtml(loc(ch)) + '</b><span>' + escapeHtml(loc(ch.sub)) + '</span></div>' +
+        ls.map(function (l, i) {
+          var idx = AC.lessons.indexOf(l) + 1;
+          var isRec = rec && rec.lesson.id === l.id;
+          return '<button class="ac-item' + (l.id === academyState.lessonId ? ' active' : '') + (isRec ? ' is-now' : '') + '" type="button" data-lesson="' + l.id + '">' +
+            '<span class="ac-num mono">' + ('0' + idx).slice(-2) + '</span>' +
+            '<span class="ac-name">' + escapeHtml(loc(l.title)) + '</span>' +
+            '</button>';
+        }).join('') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(nav.querySelectorAll('[data-lesson]'), function (btn) {
+      btn.addEventListener('click', function () {
+        academyState.lessonId = btn.getAttribute('data-lesson');
+        renderAcademy();
+      });
+    });
+    var lesson = AC.byId(academyState.lessonId) || AC.lessons[0];
+    var body = $('academyBody');
+    body.innerHTML = lessonBodyHtml(lesson);
+    bindAcademyBody(body);
+    if (window.LSMap && window.LSMap.buildingStats) renderBldNote(window.LSMap.buildingStats());
+  }
+
+  /** Cheap refresh: the light moved, so the recommended lesson changed. */
+  function updateNowLesson() {
+    var rec = academyRec();
+    if (!rec) return;
+    var nlt = $('nowLessonTitle');
+    if (nlt) nlt.textContent = loc(rec.lesson.title);
+    var at = $('academyNowTitle');
+    if (at) at.textContent = loc(rec.lesson.title);
+    var ar = $('academyNowReason');
+    if (ar) ar.textContent = loc(rec.reason);
+    Array.prototype.forEach.call(document.querySelectorAll('#academyNav .ac-item'), function (el) {
+      el.classList.toggle('is-now', el.getAttribute('data-lesson') === rec.lesson.id);
+    });
+  }
+
+  function bindAcademyBody(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ac-jump]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var l = AC.byId(btn.getAttribute('data-ac-jump'));
+        jumpToLessonLight(l);
+      });
+    });
+  }
+
+  function jumpToLessonLight(l) {
+    if (!l) return;
+    var point = analysisPoint();
+    var tz = point.tz || defaultTz();
+    var t = S.jumpTargets(point.lat, point.lng, state.date, tz);
+    var cur = acPhase().phase;
+    var target = t.pm;
+    if (l.phases.indexOf(cur) >= 0) {
+      target = state.minutes;
+    } else if (l.phases.indexOf('blue') >= 0 && l.phases.indexOf('golden') < 0) {
+      target = t.blue;
+    } else if (l.phases.indexOf('night') >= 0 && l.phases.indexOf('golden') < 0) {
+      target = Math.min(1320, t.blue + 45);
+    } else if (l.phases.indexOf('golden') >= 0 && l.phases.indexOf('blue') < 0) {
+      target = t.pm;
+    } else if (l.phases.indexOf('day') >= 0) {
+      target = t.noon;
+    }
+    state.minutes = Math.max(300, Math.min(1320, Math.round(target)));
+    $('timeSlider').value = state.minutes;
+    stopPlay();
+    updateLightUI();
+    closeLessonModal();
+    var stage = document.getElementById('map-stage');
+    if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openLessonModal(id) {
+    if (!AC) return;
+    var l = AC.byId(id) || AC.lessons[0];
+    academyState.lessonId = l.id;
+    var modal = $('academyModal');
+    if (!modal) return;
+    $('modalKicker').textContent = (state.lang === 'en' ? 'ACADEMY · ' : 'ACADEMY · ') + l.mins + T('academy.min');
+    var body = $('modalBody');
+    body.innerHTML = lessonBodyHtml(l);
+    bindAcademyBody(body);
+    modal.hidden = false;
+    modal.classList.add('show');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeLessonModal() {
+    var modal = $('academyModal');
+    if (!modal || modal.hidden) return;
+    modal.classList.remove('show');
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
   }
 
   /* ---------------- boot ---------------- */
