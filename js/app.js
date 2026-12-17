@@ -869,7 +869,7 @@
 
   /* ---------------- photography academy ---------------- */
   var AC = window.LSACADEMY;
-  var academyState = { lessonId: null, lastRecId: null };
+  var academyState = { lessonId: null, lastRecId: null, userPicked: false };
   var bldVisible = true;
 
   function fmtM(m) { return m > 999 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm'; }
@@ -1026,6 +1026,7 @@
     Array.prototype.forEach.call(nav.querySelectorAll('[data-lesson]'), function (btn) {
       btn.addEventListener('click', function () {
         academyState.lessonId = btn.getAttribute('data-lesson');
+        academyState.userPicked = true;
         renderAcademy();
       });
     });
@@ -1054,6 +1055,7 @@
     // once a second so a slider drag does not rebuild the section continuously.
     var changed = academyState.lastRecId && academyState.lastRecId !== rec.lesson.id;
     academyState.lastRecId = rec.lesson.id;
+    if (!academyState.userPicked) academyState.lessonId = rec.lesson.id;
     var now = Date.now();
     if (changed || now - lastAcRender > 1100) {
       lastAcRender = now;
