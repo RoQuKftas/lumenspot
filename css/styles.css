@@ -715,6 +715,8 @@ html[data-lang="en"] [data-lang="ko"] { display: none !important; }
   .grid-2 { grid-template-columns: 1.05fr 0.95fr; }
   .guide-grid { grid-template-columns: repeat(3, 1fr); }
   .academy-grid { grid-template-columns: 250px 1fr; gap: 22px; }
+  /* keep the zoom / scale controls clear of the light panel */
+  .maplibregl-ctrl-bottom-right { right: 366px; }
 }
 
 @media (max-width: 979px) {

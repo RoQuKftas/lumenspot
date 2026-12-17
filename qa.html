@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LumenSpot QA · viewports</title>
+<style>
+  body { margin: 0; background: #0a0b0f; color: #ddd; font-family: system-ui, sans-serif; display: flex; gap: 24px; padding: 24px; }
+  figure { margin: 0; }
+  figcaption { font: 12px ui-monospace, monospace; color: #888; margin-bottom: 8px; }
+  .phone { width: 390px; height: 844px; border: 1px solid #333; border-radius: 22px; overflow: hidden; }
+  .tab { width: 760px; height: 900px; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+  <figure>
+    <figcaption>390 × 844 (phone)</figcaption>
+    <div class="phone"><iframe src="./?t=16:20&amp;qa=1" title="phone"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>760 × 900 (tablet / narrow desktop)</figcaption>
+    <div class="tab"><iframe src="./?t=16:20&amp;qa=1" title="tablet"></iframe></div>
+  </figure>
+</body>
+</html>

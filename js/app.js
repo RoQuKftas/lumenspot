@@ -36,6 +36,7 @@
       'academy.goal': '목표', 'academy.points': '핵심', 'academy.table': '한눈에 보기', 'academy.practice': '연습 과제',
       'academy.min': '분', 'academy.nowBadge': '지금', 'academy.jump': '이 빛으로 지도 보기',
       'academy.bldOn': '주변 건물 {n}동 · 가장 긴 그림자 {m}', 'academy.bldOff': '태양이 지평선 아래입니다 — 지금은 그림자가 없습니다',
+      'bld.off': '건물 그림자 레이어가 꺼져 있습니다', 'bld.none': '이 위치에는 건물 데이터가 없습니다',
       'probe.title': '이 지점의 빛', 'probe.phase': '빛 상태', 'probe.golden': '저녁 골든', 'probe.point': '지도 지점',
       'probe.add': '이 지점을 내 스팟으로', 'probe.jump': '이 지점으로 이동',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': '도시별 출사지',
@@ -108,6 +109,7 @@
       'academy.goal': 'Goal', 'academy.points': 'Key points', 'academy.table': 'At a glance', 'academy.practice': 'Practice task',
       'academy.min': ' min', 'academy.nowBadge': 'now', 'academy.jump': 'Open the map at this light',
       'academy.bldOn': '{n} buildings · longest shadow {m}', 'academy.bldOff': 'The sun is below the horizon — no shadows now',
+      'bld.off': 'The building-shadow layer is switched off', 'bld.none': 'No building data around this point',
       'probe.title': 'Light at this point', 'probe.phase': 'Phase', 'probe.golden': 'Evening golden', 'probe.point': 'Map point',
       'probe.add': 'Add as my spot', 'probe.jump': 'Move the map here',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': 'Photo spots by city',
@@ -664,6 +666,7 @@
         b.setAttribute('aria-checked', v ? 'true' : 'false');
       });
       window.LSMap.setOverlay({ showBuildings: v });
+      renderBldNote(window.LSMap.buildingStats ? window.LSMap.buildingStats() : null);
     }
     ['bldToggle', 'bldToggle2'].forEach(function (id) {
       var btn = $(id);
@@ -877,12 +880,18 @@
   function renderBldNote(st) {
     var el = $('bldNote');
     if (!el) return;
-    if (!st || !st.count) {
-      el.textContent = T('academy.bldOff');
+    el.classList.remove('off');
+    if (!bldVisible) {
+      el.textContent = T('bld.off');
       el.classList.add('off');
       return;
     }
-    el.classList.remove('off');
+    if (!st || !st.count) {
+      var alt = lastSun ? lastSun.pos.altitude : 0;
+      el.textContent = alt <= 0.6 ? T('academy.bldOff') : T('bld.none');
+      el.classList.add('off');
+      return;
+    }
     el.textContent = T('academy.bldOn').replace('{n}', st.count).replace('{m}', fmtM(st.max));
   }
 
