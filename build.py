@@ -67,7 +67,7 @@ CITY_HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{base}/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}/preview.png">
-<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/styles.css?v=15">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -139,20 +139,34 @@ CITY_BODY = """
 <script src="../js/sun.js"></script>
 <script>
 var SPOTS = {spots_json};
-(function () {{
+function localToday(tz) {{
+  // the city's own calendar day, not UTC — 01:00 in Seoul is still yesterday in UTC
+  try {{
+    var parts = new Intl.DateTimeFormat('en-CA', {{ timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }}).formatToParts(new Date());
+    var o = {{}};
+    parts.forEach(function (x) {{ o[x.type] = x.value; }});
+    return o.year + '-' + o.month + '-' + o.day;
+  }} catch (e) {{ return new Date().toISOString().slice(0, 10); }}
+}}
+function renderToday() {{
   var S = window.LSSun;
+  var en = document.documentElement.dataset.lang === 'en';
+  var L = en
+    ? {{ spot: 'SPOT', rise: 'SUNRISE', golden: 'GOLDEN PM', set: 'SUNSET', blue: 'BLUE PM' }}
+    : {{ spot: '출사지', rise: '일출', golden: '저녁 골든', set: '일몰', blue: '저녁 블루' }};
   var rows = SPOTS.map(function (s) {{
-    var w = S.windows(s.lat, s.lng, new Date().toISOString().slice(0, 10), s.tz);
+    var w = S.windows(s.lat, s.lng, localToday(s.tz), s.tz);
     function f(m) {{ return w.polar ? '—' : S.fmtClock(m); }}
-    return '<tr><td style="padding:5px 8px 5px 0; color:var(--ink);">' + (document.documentElement.dataset.lang === 'en' ? s.en : s.ko) + '</td>' +
+    return '<tr><td style="padding:5px 8px 5px 0; color:var(--ink);">' + (en ? s.en : s.ko) + '</td>' +
       '<td style="padding:5px 8px; text-align:right;">' + f(w.sunrise) + '</td>' +
       '<td style="padding:5px 8px; text-align:right; color:var(--amber);">' + f(w.pmGolden && w.pmGolden[0]) + '–' + f(w.pmGolden && w.pmGolden[1]) + '</td>' +
       '<td style="padding:5px 8px; text-align:right;">' + f(w.sunset) + '</td>' +
       '<td style="padding:5px 0 5px 8px; text-align:right; color:var(--blue);">' + f(w.pmBlue && w.pmBlue[0]) + '–' + f(w.pmBlue && w.pmBlue[1]) + '</td></tr>';
   }}).join('');
-  var head = '<table style="width:100%; border-collapse:collapse;"><thead><tr style="font-size:10px; color:var(--muted-2);"><th style="text-align:left; padding-bottom:6px;">SPOT</th><th style="text-align:right;">RISE</th><th style="text-align:right;">GOLDEN PM</th><th style="text-align:right;">SET</th><th style="text-align:right;">BLUE PM</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  var head = '<table style="width:100%; border-collapse:collapse;"><thead><tr style="font-size:10px; color:var(--muted-2);"><th style="text-align:left; padding-bottom:6px;">' + L.spot + '</th><th style="text-align:right;">' + L.rise + '</th><th style="text-align:right;">' + L.golden + '</th><th style="text-align:right;">' + L.set + '</th><th style="text-align:right;">' + L.blue + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   document.getElementById('todayTable').innerHTML = head;
-}})();
+}}
+renderToday();
 
 document.querySelectorAll('[data-set-lang]').forEach(function (btn) {{
   btn.addEventListener('click', function () {{
@@ -162,11 +176,10 @@ document.querySelectorAll('[data-set-lang]').forEach(function (btn) {{
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {{
       b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
     }});
-    location.hash = '';
+    renderToday();
   }});
 }});
-</script>
-</body>
+</script></body>
 </html>
 """
 

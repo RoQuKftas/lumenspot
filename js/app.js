@@ -26,7 +26,7 @@
       'compass.sun': '태양', 'compass.shadow': '그림자',
       'exif.title': '카메라 세팅 (EXIF)',
       'act.save': '스팟 저장', 'act.saved': '저장됨', 'act.maps': '지도 앱',
-      'act.pro': 'PRO 미리보기 — 잠긴 EXIF 열기',
+      'act.pro': '🔒 PRO 미리보기', 'act.proOn': '✓ PRO 활성',
       'legend.ray': '태양 광선', 'legend.arc': '태양 궤적', 'legend.shadow': '투영 그림자', 'legend.bld': '건물 그림자',
       'layer.bld': '건물 그림자 표시',
       'panel.lesson': '지금 빛에 맞는 강의',
@@ -36,7 +36,7 @@
       'academy.goal': '목표', 'academy.points': '핵심', 'academy.table': '한눈에 보기', 'academy.practice': '연습 과제',
       'academy.min': '분', 'academy.nowBadge': '지금', 'academy.jump': '이 빛으로 지도 보기',
       'academy.bldOn': '주변 건물 {n}동 · 가장 긴 그림자 {m}', 'academy.bldOff': '태양이 지평선 아래입니다 — 지금은 그림자가 없습니다',
-      'bld.off': '건물 그림자 레이어가 꺼져 있습니다', 'bld.none': '이 위치에는 건물 데이터가 없습니다',
+      'bld.off': '건물 그림자 레이어가 꺼져 있습니다', 'bld.none': '이 위치에는 건물 데이터가 없습니다', 'bld.loading': '건물 데이터를 불러오는 중…',
       'probe.title': '이 지점의 빛', 'probe.phase': '빛 상태', 'probe.golden': '저녁 골든', 'probe.point': '지도 지점',
       'probe.add': '이 지점을 내 스팟으로', 'probe.jump': '이 지점으로 이동',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': '도시별 출사지',
@@ -48,7 +48,7 @@
       'vote.pass': '패스', 'vote.ok': '괜찮음', 'vote.best': '베스트',
       'learn.eyebrow': 'PRACTICE', 'learn.h2': '1분 레슨과 출사 스트릭',
       'learn.lead': '빛을 읽는 연습은 짧게 자주 하는 게 좋습니다. 매일 한 장을 기록하면 스트릭이 쌓입니다.',
-      'learn.streak': '일 연속 출사 기록', 'learn.checkin': '📸 오늘 출사 기록',
+      'learn.streak': '일 연속 출사 기록', 'learn.checkin': '📸 오늘 출사 기록', 'learn.checked': '✓ 오늘 출사 기록됨',
       'learn.streakNote': '하루를 건너뛰면 스트릭이 1일로 다시 시작합니다. 기록은 브라우저에만 저장됩니다.',
       'learn.lessons': '레슨', 'learn.lessonsSub': '끝까지 읽고 체크하면 완료로 표시됩니다',
       'guide.eyebrow': 'HOW IT WORKS', 'guide.h2': '3D 지도 위에서 빛이 계산되는 방식',
@@ -99,7 +99,7 @@
       'compass.sun': 'Sun', 'compass.shadow': 'Shadow',
       'exif.title': 'Camera settings (EXIF)',
       'act.save': 'Save spot', 'act.saved': 'Saved', 'act.maps': 'Open in Maps',
-      'act.pro': 'PRO preview — unlock locked EXIF',
+      'act.pro': '🔒 PRO preview', 'act.proOn': '✓ PRO on',
       'legend.ray': 'Sun ray', 'legend.arc': 'Sun path', 'legend.shadow': 'Cast shadow', 'legend.bld': 'Building shade',
       'layer.bld': 'Building shadows',
       'panel.lesson': 'Lesson for this light',
@@ -109,7 +109,7 @@
       'academy.goal': 'Goal', 'academy.points': 'Key points', 'academy.table': 'At a glance', 'academy.practice': 'Practice task',
       'academy.min': ' min', 'academy.nowBadge': 'now', 'academy.jump': 'Open the map at this light',
       'academy.bldOn': '{n} buildings · longest shadow {m}', 'academy.bldOff': 'The sun is below the horizon — no shadows now',
-      'bld.off': 'The building-shadow layer is switched off', 'bld.none': 'No building data around this point',
+      'bld.off': 'The building-shadow layer is switched off', 'bld.none': 'No building data around this point', 'bld.loading': 'Loading building data…',
       'probe.title': 'Light at this point', 'probe.phase': 'Phase', 'probe.golden': 'Evening golden', 'probe.point': 'Map point',
       'probe.add': 'Add as my spot', 'probe.jump': 'Move the map here',
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': 'Photo spots by city',
@@ -121,7 +121,7 @@
       'vote.pass': 'Pass', 'vote.ok': 'Decent', 'vote.best': 'Best',
       'learn.eyebrow': 'PRACTICE', 'learn.h2': 'One-minute lessons and a shooting streak',
       'learn.lead': 'Reading light is a short, repeated practice. Log one frame a day and the streak builds.',
-      'learn.streak': 'day shooting streak', 'learn.checkin': '📸 Log today’s shoot',
+      'learn.streak': 'day shooting streak', 'learn.checkin': '📸 Log today’s shoot', 'learn.checked': '✓ Logged today’s shoot',
       'learn.streakNote': 'Skip a day and the streak restarts at 1. Everything is stored in your browser only.',
       'learn.lessons': 'Lessons', 'learn.lessonsSub': 'Tick a lesson when you have read it',
       'guide.eyebrow': 'HOW IT WORKS', 'guide.h2': 'How the light is computed on the 3D map',
@@ -168,7 +168,8 @@
     pro: localStorage.getItem('ls.pro') === '1',
     probe: null,
     playing: false,
-    ready: false
+    ready: false,
+    readyAt: 0
   };
 
   function T(key) {
@@ -272,12 +273,12 @@
       el.addEventListener('click', function () {
         state.city = el.getAttribute('data-city');
         renderCityStrip();
+        if (state.city !== 'all') {
+          var first = filteredSpots()[0];
+          if (first) { selectSpot(first.id, true); return; }
+        }
         renderSpots();
         syncUrl();
-        if (state.city !== 'all') {
-          var c = cityById(state.city);
-          if (c) window.LSMap.easeTo(c.lat, c.lng, { zoom: c.zoom, pitch: 40, duration: 1200 });
-        }
       });
     });
   }
@@ -302,7 +303,9 @@
 
   function shadowLen(point, alt) {
     if (alt <= 0.6) return null;
-    return Math.min((point.height || 20) / Math.tan(alt * S.RAD), 3000);
+    var h = point.height || 20;
+    // same caps as the polygon the map draws (map.js shadowGeo)
+    return Math.min(350, h * 5.5, h / Math.tan(alt * S.RAD));
   }
 
   function updateLightUI() {
@@ -477,6 +480,7 @@
       el.classList.toggle('active', el.getAttribute('data-set-lang') === state.lang);
     });
     $('proToggle').textContent = state.pro ? (state.lang === 'en' ? 'PRO ON' : 'PRO 활성') : 'FREE';
+    updateProUi();
     renderCityStrip();
     renderSpots();
     renderCities();
@@ -491,14 +495,12 @@
   /* ---------------- map ---------------- */
   function bootMap() {
     var spot = currentSpot();
-    var startZoom = state.city !== 'all' ? (cityById(state.city) || {}).zoom || 15 : 16.1;
-    var startPitch = state.city !== 'all' ? 45 : 55;
     window.LSMap.init({
       lat: spot.lat, lng: spot.lng,
-      zoom: state.city !== 'all' ? startZoom : 16.1,
-      pitch: startPitch
+      zoom: 16.1, pitch: 55
     }).then(function () {
       state.ready = true;
+      state.readyAt = Date.now();
       $('mapVeil').classList.add('hidden');
       window.LSMap.setSpots(allSpots(), {
         lang: state.lang,
@@ -562,6 +564,9 @@
         state.cat = btn.getAttribute('data-cat');
         Array.prototype.forEach.call(document.querySelectorAll('[data-cat]'), function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
+        var list = filteredSpots();
+        var shown = list.some(function (s) { return s.id === state.spotId; });
+        if (list.length && !shown) { selectSpot(list[0].id, true); return; }
         renderSpots();
       });
     });
@@ -697,10 +702,18 @@
   function togglePro() {
     state.pro = !state.pro;
     localStorage.setItem('ls.pro', state.pro ? '1' : '0');
-    $('proToggle').textContent = state.pro ? (state.lang === 'en' ? 'PRO ON' : 'PRO 활성') : 'FREE';
-    $('proToggle').classList.toggle('active', state.pro);
+    updateProUi();
     renderSpots();
     updateLightUI();
+  }
+
+  function updateProUi() {
+    $('proToggle').textContent = state.pro ? (state.lang === 'en' ? 'PRO ON' : 'PRO 활성') : 'FREE';
+    $('proToggle').classList.toggle('active', state.pro);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-preview]'), function (b) {
+      var s = b.querySelector('span') || b;
+      s.textContent = state.pro ? T('act.proOn') : T('act.pro');
+    });
   }
 
   function addProbeAsSpot() {
@@ -854,7 +867,16 @@
     catch (e) { return { last: null, count: 0 }; }
   }
   function renderStreak() {
-    $('streakNum').textContent = streakData().count || 0;
+    var s = streakData();
+    $('streakNum').textContent = s.count || 0;
+    var btn = $('checkInBtn');
+    if (btn) {
+      var done = s.last === todayIso();
+      btn.classList.toggle('btn-primary', !done);
+      btn.classList.toggle('btn-ghost', done);
+      var label = btn.querySelector('span');
+      if (label) label.textContent = done ? T('learn.checked') : T('learn.checkin');
+    }
   }
   function checkIn() {
     var today = todayIso();
@@ -888,7 +910,9 @@
     }
     if (!st || !st.count) {
       var alt = lastSun ? lastSun.pos.altitude : 0;
-      el.textContent = alt <= 0.6 ? T('academy.bldOff') : T('bld.none');
+      // tiles can still be streaming in right after load — do not call that "no buildings"
+      var warming = state.ready && Date.now() - state.readyAt < 7000;
+      el.textContent = alt <= 0.6 ? T('academy.bldOff') : (warming ? T('bld.loading') : T('bld.none'));
       el.classList.add('off');
       return;
     }

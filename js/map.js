@@ -36,9 +36,64 @@
     return offset(lat, lng, Math.sin(b) * radiusM, Math.cos(b) * radiusM);
   }
 
+  function distMeters(a, b) {
+    var dLat = (b.lat - a.lat) * 110540;
+    var dLng = (b.lng - a.lng) * 111320 * Math.cos(a.lat * RAD);
+    return Math.sqrt(dLat * dLat + dLng * dLng);
+  }
+
+  /** The part of the map canvas that is not covered by the docked panels. */
+  function freeBox() {
+    var cv = map.getCanvas();
+    var w = cv.clientWidth || cv.width, h = cv.clientHeight || cv.height;
+    var box = { l: 0, t: 0, r: w, b: h };
+    try {
+      var host = map.getContainer().getBoundingClientRect();
+      ['panelSpots', 'panelLight'].forEach(function (id) {
+        var p = document.getElementById(id);
+        if (!p) return;
+        var cs = getComputedStyle(p);
+        if (cs.display === 'none' || cs.position !== 'absolute') return;
+        var r = p.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < host.top || r.top > host.bottom) return;
+        var relL = r.left - host.left, relR = r.right - host.left;
+        if ((relL + relR) / 2 < w / 2) box.l = Math.max(box.l, relR + 8);
+        else box.r = Math.min(box.r, relL - 8);
+      });
+      var hud = document.querySelector('.hud');
+      if (hud && getComputedStyle(hud).display !== 'none') {
+        var hr = hud.getBoundingClientRect();
+        if (hr.height) box.b = Math.min(box.b, hr.top - host.top - 6);
+      }
+    } catch (e) { /* keep the full canvas */ }
+    if (box.r - box.l < 60) { box.l = 0; box.r = w; }
+    if (box.b - box.t < 60) { box.t = 0; box.b = h; }
+    return box;
+  }
+
+  /**
+   * Radius (m) of the sun-path ring: the largest circle around the centre of
+   * the free map area that stays inside it, so the whole arc, the sun disc and
+   * the ray are actually on screen (also inside the space between the panels).
+   */
   function beamRadius() {
     if (!map) return 400;
     var c = map.getCenter();
+    try {
+      var cv = map.getCanvas();
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (w && h) {
+        var box = freeBox();
+        var cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+        var center = map.unproject([cx, cy]);
+        var dL = distMeters(center, map.unproject([box.l, cy]));
+        var dR = distMeters(center, map.unproject([box.r, cy]));
+        var dB = distMeters(center, map.unproject([cx, box.b]));
+        var r = Math.min(dL, dR) * 0.86;
+        r = Math.min(r, dB * 0.9);
+        if (isFinite(r) && r > 0) return clamp(r, 90, 6000);
+      }
+    } catch (e) { /* fall back to the zoom-based radius */ }
     var mpp = 156543.03392 * Math.cos(c.lat * RAD) / Math.pow(2, map.getZoom());
     return clamp(mpp * 250, 90, 5000);
   }
@@ -107,13 +162,12 @@
   }
 
   /** Sun path sampled from sunrise to sunset, projected on the ground ring. */
-  function sunArcGeo() {
-    var key = [overlay.lat.toFixed(5), overlay.lng.toFixed(5), overlay.dateStr, overlay.tz].join('|');
+  function sunArcGeo(r) {
+    var key = [overlay.lat.toFixed(5), overlay.lng.toFixed(5), overlay.dateStr, overlay.tz, Math.round(r)].join('|');
     if (arcCache.key === key && arcCache.geo) return arcCache.geo;
     var w = S.windows(overlay.lat, overlay.lng, overlay.dateStr, overlay.tz);
     var feats = [];
     if (!w.polar) {
-      var r = beamRadius();
       var step = Math.max(2, (w.sunset - w.sunrise) / 96);
       var coords = [];
       for (var m = w.sunrise; m <= w.sunset; m += step) {
@@ -154,7 +208,7 @@
     feats.push({ type: 'Feature', properties: { kind: 'ring' }, geometry: { type: 'LineString', coordinates: ring } });
 
     if (overlay.showArc) {
-      var arc = sunArcGeo();
+      var arc = sunArcGeo(r);
       arc.features.forEach(function (f) { feats.push(f); });
     }
 
@@ -246,22 +300,30 @@
     if (!map.getSource('ls-bshadow')) {
       map.addSource('ls-bshadow', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     }
-    // insert under the first symbol layer so place labels stay on top
+    // Insert just under the first symbol layer so place labels stay on top.
     var layers = map.getStyle().layers || [];
-    var firstSymbol = null;
+    var firstSymbol = null, idx3d = -1;
     for (var i = 0; i < layers.length; i++) {
-      if (layers[i].type === 'symbol') { firstSymbol = layers[i].id; break; }
+      if (layers[i].type === 'symbol' && !firstSymbol) firstSymbol = layers[i].id;
+      if (layers[i].id === 'building-3d') idx3d = i;
+    }
+    // The sun overlay (arc, ray, fan, sun disc) must stay readable over the
+    // extruded city, so it goes above building-3d and under the labels after it.
+    var above3d = firstSymbol;
+    if (idx3d >= 0) {
+      for (var j = idx3d + 1; j < layers.length; j++) {
+        if (layers[j].type === 'symbol') { above3d = layers[j].id; break; }
+      }
     }
     function add(id, spec) {
       spec.id = id;
       if (map.getLayer(id)) return;
-      if (firstSymbol) map.addLayer(spec, firstSymbol); else map.addLayer(spec);
+      if (above3d) map.addLayer(spec, above3d); else map.addLayer(spec);
     }
 
-    // real building silhouettes: drawn directly under the extruded buildings so
-    // a wall occludes the shadow it would really block; the sun arc and ray are
-    // added afterwards and therefore stay readable on top of the shade.
-    var under3d = map.getLayer('building-3d') ? 'building-3d' : firstSymbol;
+    // Ground shadows stay under the extruded buildings: a wall occludes the
+    // shade it would really block.
+    var under3d = idx3d >= 0 ? 'building-3d' : firstSymbol;
     function addUnder(id, spec) {
       spec.id = id;
       if (map.getLayer(id)) return;
@@ -296,16 +358,16 @@
       type: 'fill', source: SRC, filter: ['==', ['get', 'kind'], 'fan'],
       paint: { 'fill-color': '#ffcf87', 'fill-opacity': 0.17, 'fill-outline-color': 'rgba(255,207,135,0.45)' }
     });
-    add('ls-shadow', {
+    addUnder('ls-shadow', {
       type: 'fill', source: 'ls-shadow',
       paint: { 'fill-color': '#0b1130', 'fill-opacity': 0.42 }
     });
-    add('ls-shadow-line', {
+    addUnder('ls-shadow-line', {
       type: 'line', source: 'ls-shadow',
       paint: { 'line-color': '#9fb4ff', 'line-width': 1, 'line-opacity': 0.35, 'line-dasharray': [3, 3] }
     });
 
-    add('ls-proxy', {
+    addUnder('ls-proxy', {
       type: 'fill-extrusion', source: 'ls-proxy',
       paint: {
         'fill-extrusion-color': '#f2a33c',
@@ -556,7 +618,6 @@
   }
 
   /** Coalesce slider-driven rebuilds so a fast drag does not queue unions. */
-  /** Coalesce slider-driven rebuilds so a fast drag does not queue unions. */
   var bldRetry = 0;
   function scheduleBuildingShadows(retry) {
     if (bldTimer) return;
@@ -648,7 +709,8 @@
       map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 90 }), 'bottom-right');
       map.addControl(new maplibregl.AttributionControl({
         compact: true,
-        customAttribution: 'OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors'
+        // the style's own tile attribution already carries OpenMapTiles + OpenStreetMap
+        customAttribution: 'OpenFreeMap'
       }), 'bottom-right');
 
       // night / golden tint layer inside the map, under the controls
@@ -680,6 +742,7 @@
         if (clickCb) clickCb({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
       map.on('zoomend', function () { bld.key = ''; rebuildOverlay(); });
+      map.on('resize', function () { rebuildOverlay(); });
       map.on('idle', function () {
         if (ready && overlay.showBuildings && overlay.alt > 0.6 && !bldStats.count && bldRetry < 4) {
           bldRetry++;

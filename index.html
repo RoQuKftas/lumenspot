@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Pick a date and an hour: the 3D city, its shadows and the sun's ray are computed live.">
 <meta name="twitter:image" content="https://roqukftas.github.io/lumenspot/preview.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="css/styles.css?v=14">
+<link rel="stylesheet" href="css/styles.css?v=15">
 <script>
   /* lightweight runtime diagnostics: any script/style failure shows up here */
   window.__lsErrors = [];
@@ -278,15 +278,13 @@
       </div>
       <div class="exif-row" id="exifRow" style="margin-top:7px;"></div>
       <p class="tip-text" id="tipText"></p>
-      <div class="mini-actions">
-        <button class="btn" type="button" id="saveBtn">☆ <span data-i18n="act.save">스팟 저장</span></button>
-        <a class="btn btn-ghost" id="mapsBtn" href="#" target="_blank" rel="noopener">🗺️ <span data-i18n="act.maps">지도 앱</span></a>
-      </div>
-      <div class="mini-actions" style="margin-top:6px;">
-        <button class="btn btn-ghost btn-block" type="button" data-pro-preview style="font-size:11px;">
-          <span data-i18n="act.pro">PRO 미리보기 — 잠긴 EXIF 열기</span>
-        </button>
-      </div>
+    </div>
+    <div class="light-foot">
+      <button class="btn" type="button" id="saveBtn">☆ <span data-i18n="act.save">스팟 저장</span></button>
+      <a class="btn btn-ghost" id="mapsBtn" href="#" target="_blank" rel="noopener">🗺️ <span data-i18n="act.maps">지도 앱</span></a>
+      <button class="btn btn-ghost" type="button" data-pro-preview>
+        <span data-i18n="act.pro">🔒 PRO 미리보기</span>
+      </button>
     </div>
   </aside>
 
@@ -497,10 +495,10 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/suncalc.js"></script>
 <script src="vendor/polygon-clipping.js"></script>
-<script src="js/sun.js?v=14"></script>
-<script src="js/spots-data.js?v=14"></script>
-<script src="js/academy.js?v=14"></script>
-<script src="js/map.js?v=15"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/sun.js?v=15"></script>
+<script src="js/spots-data.js?v=15"></script>
+<script src="js/academy.js?v=15"></script>
+<script src="js/map.js?v=16"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

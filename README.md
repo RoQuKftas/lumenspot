@@ -20,16 +20,19 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
   noon, blue at blue hour, deep blue at night. `map.setSky()` follows the same phase.
 - **Drawn on the map** — sun ray + light fan toward the sun, the day's sun-path arc projected on a
   ground ring, sunrise/sunset ticks, a sun disc, and a subject **shadow polygon** built from the
-  footprint and height (`length = height / tan(altitude)`, direction opposite the sun).
+  footprint and height (`length = height / tan(altitude)`, direction opposite the sun). The overlay
+  sits above the extruded buildings (under the labels) and its radius is fitted to the free map
+  area between the panels, so the arc and sun disc stay on screen at every viewport.
 - **Click anywhere** — the sun altitude, azimuth, phase and that day's evening golden hour are
   computed for the clicked coordinate, and it can be saved as "my spot".
 - **Building shadows from real footprints** — every building polygon in the vector tiles is read
   from the `building` source-layer with its own `render_height` (falling back to `height`, `levels`
   or a class default), extruded along the anti-sun direction by `h / tan(altitude)` and unioned
   with polygon-clipping into a single silhouette, so overlapping shade never double-darkens. Long
-  shadows are capped at 3.8 km and clipped to a 2.6 km box, and the layer is drawn *under* the
-  extrusions so a wall occludes what it would block. It is recomputed on every time-slider step
-  (debounced 70 ms) and can be toggled from the map legend or the light panel.
+  shadows are capped at 5.5× the building height and 350 m, and clipped to a 2.6 km box, and the
+  layer is drawn *under* the extrusions so a wall occludes what it would block. It is recomputed
+  on every time-slider step (debounced 70 ms) and can be toggled from the map legend or the light
+  panel. The light panel's own shadow readout uses the same caps as the drawn polygon.
 - **Photography academy** — a 4-chapter, 12-lesson course (colour temperature, sun-altitude bands,
   golden/magic/blue windows, front/side/back light, timing a shot with building shadows, exposure,
   aperture-shutter-ISO, CPL/ND, presets by spot type, a three-minute checklist), KO/EN, with live
