@@ -18,7 +18,20 @@
       'hero.m1': '출사지', 'hero.m2': '도시', 'hero.m3': '건물·그림자', 'hero.m4': 'API 키',
       'map.loading': '3D 지도와 태양 계산을 불러오는 중…',
       'map.hint': '지도를 클릭하면 그 지점의 빛을 계산합니다',
-      'spots.title': '출사지', 'spots.search': '출사지·도시 검색',
+      'spots.title': '출사지', 'spots.search': '출사지·도시 검색', 'spots.locate': '현재 위치',
+      'spots.empty': '조건에 맞는 출사지가 없습니다.',
+      'spots.emptySaved': '저장한 스팟이 없습니다. 스팟을 연 뒤 ‘스팟 저장’을 누르면 여기에 모입니다.',
+      'spots.reset': '필터 초기화',
+      'spots.filterNote': '‘{v}’ 필터가 켜져 있습니다',
+      'locate.fail': '현재 위치를 가져오지 못했습니다. 브라우저 위치 권한을 확인하세요.',
+      'chip.saved': '★ 저장',
+      'day.prev': '이전 날', 'day.next': '다음 날',
+      'next.am': '아침 골든아워', 'next.pm': '저녁 골든아워',
+      'next.in': '다음 골든아워까지 {d} · {w} {t}',
+      'next.now': '지금 {w} · {t}까지',
+      'next.tomorrow': '내일 아침 골든아워 {t} · {d} 후',
+      'share.label': '공유', 'share.copied': '복사됨', 'share.title': '이 빛을 링크로 공유',
+      'menu.label': '메뉴',
       'chip.all': '전체', 'chip.heritage': '전통·건축', 'chip.city': '도시·야경', 'chip.sea': '바다·자연', 'chip.local': '동네 스냅',
       'light.title': '빛 · 그림자', 'light.today': '오늘',
       'jump.am': '🌅 아침 골든', 'jump.noon': '☀️ 정오', 'jump.pm': '🌇 저녁 골든', 'jump.blue': '🌆 블루아워',
@@ -58,7 +71,7 @@
       'guide.s3h': '그림자 투영', 'guide.s3p': '피사체의 평면과 높이로부터 그림자 길이(높이 ÷ tan고도)와 방향(태양 반대)을 구해 지면에 폴리곤으로 그립니다. 지형·주변 건물은 반영하지 않는 기하학적 근사입니다.',
       'guide.faqh': '자주 묻는 질문',
       'faq1.q': '골든아워는 어떻게 계산하나요?',
-      'faq1.a': '태양이 지평선 -4°에서 +6° 사이에 있는 시간대를 골든아워로, -6°에서 -1° 사이를 블루아워로 표시합니다. 일출·일몰·태양 남중 시각은 표준 태양 위치 공식으로 계산합니다.',
+      'faq1.a': '태양이 +6° 아래로 내려와 지평선에 닿기까지(일몰 전후)를 골든아워로, 지평선 아래 -6°까지를 블루아워로 표시합니다. 일출·일몰·태양 남중 시각은 표준 태양 위치 공식으로 계산합니다.',
       'faq2.q': '지도를 클릭하면 무엇을 알 수 있나요?',
       'faq2.a': '클릭한 좌표의 현재 태양 고도·방위각·빛 상태와 그날의 저녁 골든아워 시각을 즉시 계산합니다. 마음에 드는 지점은 "내 스팟"으로 저장해 목록에 추가할 수 있습니다.',
       'faq3.q': '시간 슬라이더는 몇 시까지 볼 수 있나요?',
@@ -76,7 +89,7 @@
       'light.amBlue.n': '블루아워 · 차가운 파란 빛', 'light.amBlue.d': '도시 조명과 하늘의 파랑이 균형을 이룹니다',
       'light.pmBlue.n': '블루아워 · 차가운 파란 빛', 'light.pmBlue.d': '도시 조명과 하늘의 파랑이 균형을 이룹니다',
       'light.night.n': '야간 · 도시 조명', 'light.night.d': '장노출과 삼각대가 필요한 구간입니다',
-      'lock.open': '열람 가능', 'lock.locked': '🔒 PRO',
+      'lock.open': '무료 공개', 'lock.locked': '🔒 PRO',
       'shadow.none': '없음',
       'unit.m': 'm',
       'user.spot': '내 스팟',
@@ -91,7 +104,20 @@
       'hero.m1': 'spots', 'hero.m2': 'cities', 'hero.m3': 'buildings & shadows', 'hero.m4': 'API keys',
       'map.loading': 'Loading the 3D map and the sun…',
       'map.hint': 'Click anywhere on the map to read the light there',
-      'spots.title': 'Photo spots', 'spots.search': 'Search a spot or city',
+      'spots.title': 'Photo spots', 'spots.search': 'Search a spot or city', 'spots.locate': 'My location',
+      'spots.empty': 'No spots match this filter.',
+      'spots.emptySaved': 'No saved spots yet. Open a spot and press “Save spot” to collect it here.',
+      'spots.reset': 'Clear filters',
+      'spots.filterNote': '“{v}” filter is on',
+      'locate.fail': 'Could not get your location — check the browser permission.',
+      'chip.saved': '★ Saved',
+      'day.prev': 'Previous day', 'day.next': 'Next day',
+      'next.am': 'morning golden hour', 'next.pm': 'evening golden hour',
+      'next.in': 'Next golden hour in {d} · {w} {t}',
+      'next.now': '{w} now · until {t}',
+      'next.tomorrow': 'Tomorrow’s morning golden hour {t} · in {d}',
+      'share.label': 'Share', 'share.copied': 'Copied', 'share.title': 'Share this light as a link',
+      'menu.label': 'Menu',
       'chip.all': 'All', 'chip.heritage': 'Heritage', 'chip.city': 'City', 'chip.sea': 'Sea & nature', 'chip.local': 'Local',
       'light.title': 'Light & shadow', 'light.today': 'Today',
       'jump.am': '🌅 Morning golden', 'jump.noon': '☀️ Noon', 'jump.pm': '🌇 Evening golden', 'jump.blue': '🌆 Blue hour',
@@ -131,7 +157,7 @@
       'guide.s3h': 'Shadow projection', 'guide.s3p': 'Shadow length (height ÷ tan altitude) and direction (opposite the sun) come from the subject footprint and height, drawn on the ground as a polygon. Terrain and neighbouring buildings are not subtracted — it is a geometric approximation.',
       'guide.faqh': 'Frequently asked',
       'faq1.q': 'How is the golden hour calculated?',
-      'faq1.a': 'Golden hour is the window with the sun between about -4° and +6° above the horizon; blue hour is the -6° to -1° window. Sunrise, sunset and solar noon come from standard solar-position formulas.',
+      'faq1.a': 'Golden hour is the window in which the sun sits between +6° and the horizon (sunset is about -0.8°); blue hour runs from sunset down to -6°. Sunrise, sunset and solar noon come from standard solar-position formulas.',
       'faq2.q': 'What happens when I click the map?',
       'faq2.a': 'It computes the sun altitude, azimuth, phase and that day\'s evening golden hour at the clicked coordinate. Good ones can be saved as "my spot" and appear in the list.',
       'faq3.q': 'How far does the time slider go?',
@@ -220,7 +246,8 @@
   function filteredSpots() {
     var q = state.q.trim().toLowerCase();
     return allSpots().filter(function (s) {
-      if (state.city !== 'all' && s.city !== state.city) return false;
+      if (state.city === 'saved') { if (localStorage.getItem('ls.save.' + s.id) !== '1') return false; }
+      else if (state.city !== 'all' && s.city !== state.city) return false;
       if (state.cat !== 'all' && s.cat !== state.cat) return false;
       if (!q) return true;
       var hay = [s.ko, s.en, s.addrKo, s.addrEn, s.city].join(' ').toLowerCase();
@@ -228,13 +255,38 @@
     });
   }
 
+  function resetFilters() {
+    state.city = 'all'; state.cat = 'all'; state.q = '';
+    var sb = $('spotSearch'); if (sb) sb.value = '';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cat]'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-cat') === 'all');
+    });
+    renderCityStrip();
+    renderSpots();
+    syncUrl();
+  }
+
   function renderSpots() {
     var list = $('spotList');
     var spots = filteredSpots();
     $('spotCount').textContent = spots.length;
     if (!spots.length) {
-      list.innerHTML = '<div class="muted" style="padding:14px; font-size:12px;">' +
-        (state.lang === 'en' ? 'No spots match this filter.' : '조건에 맞는 출사지가 없습니다.') + '</div>';
+      var msg = state.city === 'saved' ? T('spots.emptySaved') : T('spots.empty');
+      var note = '';
+      if (state.city !== 'all' && state.city !== 'saved') {
+        var fc = cityById(state.city);
+        if (fc) note = T('spots.filterNote').replace('{v}', cityName(fc));
+      } else if (state.cat !== 'all') {
+        note = T('spots.filterNote').replace('{v}', T('chip.' + state.cat));
+      } else if (state.q.trim()) {
+        note = T('spots.filterNote').replace('{v}', state.q.trim());
+      }
+      list.innerHTML = '<div class="empty-state">' +
+        '<p>' + escapeHtml(msg) + '</p>' +
+        (note ? '<p class="muted small">' + escapeHtml(note) + '</p>' : '') +
+        '<button class="btn" type="button" data-reset-filter>' + escapeHtml(T('spots.reset')) + '</button></div>';
+      var rb = list.querySelector('[data-reset-filter]');
+      if (rb) rb.addEventListener('click', resetFilters);
       return;
     }
     list.innerHTML = spots.map(function (s) {
@@ -265,6 +317,7 @@
     var items = [{ slug: 'all', ko: state.lang === 'en' ? 'All cities' : '전체 도시' }].concat(D.cities.map(function (c) {
       return { slug: c.slug, ko: cityName(c) };
     }));
+    items.push({ slug: 'saved', ko: T('chip.saved') });
     strip.innerHTML = items.map(function (c) {
       return '<button class="chip ' + (state.city === c.slug ? 'active' : '') + '" type="button" data-city="' + c.slug + '">' +
         escapeHtml(c.ko) + '</button>';
@@ -334,6 +387,13 @@
     }
     $('tzLabel').textContent = c.point.tz;
 
+    // Honest day-phase bar on the slider + countdown to the next golden hour
+    var grad = S.trackGradient(w, 300, 1320);
+    var sliderEl = $('timeSlider');
+    if (grad) sliderEl.style.setProperty('--ls-track', grad);
+    else sliderEl.style.removeProperty('--ls-track');
+    updateNextWindow(w, c.point.tz);
+
     // stats
     $('statAlt').textContent = (alt >= 0 ? '+' : '') + alt.toFixed(1) + '°';
     $('statAz').textContent = Math.round(az) + '°';
@@ -400,6 +460,46 @@
     updateNowLesson();
   }
 
+  function fmtDur(mins) {
+    mins = Math.max(0, Math.round(mins));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (state.lang === 'en') return h ? (h + 'h ' + m + 'm') : (m + 'm');
+    return h ? (h + '시간 ' + m + '분') : (m + '분');
+  }
+
+  /** When the selected date is the spot's own "today", show how far the next golden hour is. */
+  function updateNextWindow(w, tz) {
+    var el = $('nextWindow');
+    if (!el) return;
+    el.hidden = true;
+    el.textContent = '';
+    if (!w || w.polar) return;
+    var today = S.todayInTz(tz);
+    if (!today || state.date !== today) return;
+    var now = S.nowMinutesInTz(tz);
+    if (now == null) return;
+    var txt = '';
+    var amW = T('next.am'), pmW = T('next.pm');
+    if (now < w.amGolden[0]) {
+      txt = T('next.in').replace('{d}', fmtDur(w.amGolden[0] - now)).replace('{w}', amW).replace('{t}', S.fmtClock(w.amGolden[0]));
+    } else if (now <= w.amGolden[1]) {
+      txt = T('next.now').replace('{w}', amW).replace('{t}', S.fmtClock(w.amGolden[1]));
+    } else if (now < w.pmGolden[0]) {
+      txt = T('next.in').replace('{d}', fmtDur(w.pmGolden[0] - now)).replace('{w}', pmW).replace('{t}', S.fmtClock(w.pmGolden[0]));
+    } else if (now <= w.pmGolden[1]) {
+      txt = T('next.now').replace('{w}', pmW).replace('{t}', S.fmtClock(w.pmGolden[1]));
+    } else {
+      var p = analysisPoint();
+      var tw = S.windows(p.lat, p.lng, S.addDays(today, 1), tz);
+      if (!tw || tw.polar) return;
+      var delta = (1440 - now) + tw.amGolden[0];
+      txt = T('next.tomorrow').replace('{t}', S.fmtClock(tw.amGolden[0])).replace('{d}', fmtDur(delta));
+    }
+    if (!txt) return;
+    el.textContent = txt;
+    el.hidden = false;
+  }
+
   function updateProbeUI(c) {
     var alt = c.pos.altitude, az = c.pos.azimuth;
     var pkey = phaseKey(alt, state.minutes, c.w);
@@ -424,6 +524,13 @@
       window.LSMap.flyTo(s.lat, s.lng, { zoom: zoom, pitch: 58, duration: 1400 });
     }
     renderSpots();
+    var listEl = $('spotList');
+    var selEl = listEl ? listEl.querySelector('.spot-item.selected') : null;
+    if (selEl) {
+      var lr = listEl.getBoundingClientRect(), sr = selEl.getBoundingClientRect();
+      if (sr.top < lr.top) listEl.scrollTop -= (lr.top - sr.top) + 6;
+      else if (sr.bottom > lr.bottom) listEl.scrollTop += (sr.bottom - lr.bottom) + 6;
+    }
     updateLightUI();
     syncUrl();
     updateMeta();
@@ -435,7 +542,8 @@
     var base = document.querySelector('link[rel="canonical"]');
     var origin = location.origin + location.pathname;
     var params = [];
-    if (state.city !== 'all') params.push('city=' + state.city);
+    if (state.city === 'saved') params.push('saved=1');
+    else if (state.city !== 'all') params.push('city=' + state.city);
     if (state.spotId) params.push('spot=' + state.spotId);
     if (state.lang === 'en') params.push('lang=en');
     var url = origin + (params.length ? '?' + params.join('&') : '');
@@ -460,11 +568,66 @@
 
   function syncUrl() {
     var params = new URLSearchParams();
-    if (state.city !== 'all') params.set('city', state.city);
+    if (state.city === 'saved') params.set('saved', '1');
+    else if (state.city !== 'all') params.set('city', state.city);
     if (state.spotId) params.set('spot', state.spotId);
     if (state.lang === 'en') params.set('lang', 'en');
     var q = params.toString();
     history.replaceState(null, '', q ? '?' + q : location.pathname);
+  }
+
+  /* ---------------- share ---------------- */
+  function shareUrl() {
+    var p = new URLSearchParams();
+    if (state.city !== 'all' && state.city !== 'saved') p.set('city', state.city);
+    if (state.spotId) p.set('spot', state.spotId);
+    if (state.lang === 'en') p.set('lang', 'en');
+    p.set('date', state.date);
+    p.set('t', S.fmtClock(state.minutes));
+    return location.origin + location.pathname + '?' + p.toString();
+  }
+
+  function toast(msg) {
+    var t = $('lsToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'lsToast';
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+
+  function onShare() {
+    var btn = $('shareBtn');
+    if (!btn) return;
+    var url = shareUrl();
+    function done(ok) {
+      btn.textContent = ok ? '✓' : '🔗';
+      btn.classList.toggle('copied', !!ok);
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.textContent = '🔗'; btn.classList.remove('copied'); }, 1700);
+      if (ok) toast(T('share.copied'));
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(!!ok);
+        if (!ok) window.prompt('URL', url);
+      } catch (e) { window.prompt('URL', url); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+    } else fallback();
   }
 
   /* ---------------- language ---------------- */
@@ -475,6 +638,12 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (el) {
       el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph')));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function (el) {
+      el.setAttribute('title', T(el.getAttribute('data-i18n-title')));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) {
+      el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria')));
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-set-lang]'), function (el) {
       el.classList.toggle('active', el.getAttribute('data-set-lang') === state.lang);
@@ -535,8 +704,17 @@
       state.date = this.value || todayIso();
       updateLightUI();
     });
+    function shiftDay(n) {
+      state.date = S.addDays(state.date, n);
+      $('datePicker').value = state.date;
+      stopPlay();
+      updateLightUI();
+    }
+    if ($('prevDay')) $('prevDay').addEventListener('click', function () { shiftDay(-1); });
+    if ($('nextDay')) $('nextDay').addEventListener('click', function () { shiftDay(1); });
     $('todayBtn').addEventListener('click', function () {
-      state.date = todayIso();
+      var tz = (currentSpot() || {}).tz;
+      state.date = (tz && S.todayInTz(tz)) || todayIso();
       $('datePicker').value = state.date;
       updateLightUI();
     });
@@ -603,8 +781,27 @@
       var spot = currentSpot();
       var k = 'ls.save.' + spot.id;
       localStorage.setItem(k, localStorage.getItem(k) === '1' ? '0' : '1');
+      if (state.city === 'saved') renderSpots();
       updateLightUI();
     });
+
+    // share link (spot + date + light hour)
+    if ($('shareBtn')) $('shareBtn').addEventListener('click', onShare);
+
+    // mobile section menu
+    var menuBtn = $('menuBtn'), topnav = document.querySelector('.topnav');
+    if (menuBtn && topnav) {
+      menuBtn.addEventListener('click', function () {
+        var open = topnav.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(topnav.querySelectorAll('a'), function (a) {
+        a.addEventListener('click', function () {
+          topnav.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
 
     // probe
     $('probeClose').addEventListener('click', function () {
@@ -620,12 +817,12 @@
 
     // locate
     $('locateBtn').addEventListener('click', function () {
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation) { toast(T('locate.fail')); return; }
       navigator.geolocation.getCurrentPosition(function (p) {
         state.probe = { lat: p.coords.latitude, lng: p.coords.longitude };
         window.LSMap.flyTo(state.probe.lat, state.probe.lng, { zoom: 16, pitch: 55 });
         updateLightUI();
-      }, function () { /* permission denied — keep the current view */ }, { timeout: 8000 });
+      }, function () { toast(T('locate.fail')); /* permission denied — keep the current view */ }, { timeout: 8000 });
     });
 
     // votes
@@ -1159,23 +1356,28 @@
   function parseUrl() {
     var q = new URLSearchParams(location.search);
     if (q.get('lang') === 'en') state.lang = 'en';
-    if (q.get('city') && cityById(q.get('city'))) state.city = q.get('city');
+    if (q.get('saved') === '1') state.city = 'saved';
+    else if (q.get('city') && cityById(q.get('city'))) state.city = q.get('city');
     if (q.get('spot') && spotById(q.get('spot'))) state.spotId = q.get('spot');
-    if (q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) state.date = q.get('date');
+    if (state.city !== 'all' && state.city !== 'saved') {
+      var first = D.spots.filter(function (s) { return s.city === state.city; })[0];
+      if (first && !q.get('spot')) state.spotId = first.id;
+    }
+    var s = spotById(state.spotId);
+    if (q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) {
+      state.date = q.get('date');
+    } else if (s && s.tz) {
+      // "today" is the spot's own calendar day, not the visitor's
+      var td = S.todayInTz(s.tz);
+      if (td) state.date = td;
+    }
     if (q.get('t')) {
       var m = q.get('t').match(/^(\d{1,2}):(\d{2})$/);
       if (m) state.minutes = Math.max(300, Math.min(1320, Number(m[1]) * 60 + Number(m[2])));
-    } else {
+    } else if (s) {
       // default to the spot's evening golden hour
-      var s = spotById(state.spotId);
-      if (s) {
-        var t = S.jumpTargets(s.lat, s.lng, state.date, s.tz || 'Asia/Seoul');
-        state.minutes = Math.max(300, Math.min(1320, t.pm));
-      }
-    }
-    if (state.city !== 'all') {
-      var first = D.spots.filter(function (s) { return s.city === state.city; })[0];
-      if (first && !new URLSearchParams(location.search).get('spot')) state.spotId = first.id;
+      var t = S.jumpTargets(s.lat, s.lng, state.date, s.tz || 'Asia/Seoul');
+      state.minutes = Math.max(300, Math.min(1320, t.pm));
     }
   }
 

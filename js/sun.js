@@ -61,6 +61,59 @@
     return h * 60 + Number(p.minute);
   }
 
+  /** YYYY-MM-DD of "right now" in the given IANA timezone (the spot's own calendar day). */
+  function todayInTz(tz) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      return o.year + '-' + o.month + '-' + o.day;
+    } catch (e) { return null; }
+  }
+
+  /** Minutes past local midnight "right now" in the given IANA timezone. */
+  function nowMinutesInTz(tz) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      return (Number(o.hour) % 24) * 60 + Number(o.minute);
+    } catch (e) { return null; }
+  }
+
+  /** Days offset on a YYYY-MM-DD calendar string (UTC-safe). */
+  function addDays(dateStr, n) {
+    var b = String(dateStr).split('-').map(Number);
+    var d = new Date(Date.UTC(b[0], b[1] - 1, b[2] + n));
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+
+  /**
+   * CSS gradient for the time slider track, built from the day's real light
+   * windows exactly like the map colours: night → blue → golden → day → …
+   */
+  function trackGradient(w, fromMin, toMin) {
+    if (!w || w.polar) return null;
+    var NIGHT = '#1a2238', BLUE = '#3b5bdb', GOLDEN = '#f2a33c', DAY = '#bfe0ff';
+    var span = toMin - fromMin;
+    if (!(span > 0)) return null;
+    function pct(m) { return Math.max(0, Math.min(100, ((m - fromMin) / span) * 100)); }
+    var dawn = w.amBlue[0], sunrise = w.sunrise, ghEnd = w.amGolden[1];
+    var ghStart = w.pmGolden[0], sunset = w.sunset, dusk = w.pmBlue[1];
+    var segs = [
+      [fromMin, dawn, NIGHT], [dawn, sunrise, BLUE], [sunrise, ghEnd, GOLDEN],
+      [ghEnd, ghStart, DAY], [ghStart, sunset, GOLDEN], [sunset, dusk, BLUE], [dusk, toMin, NIGHT]
+    ];
+    var stops = [];
+    for (var i = 0; i < segs.length; i++) {
+      var a = Math.max(fromMin, segs[i][0]), b = Math.min(toMin, segs[i][1]);
+      if (!(b > a)) continue;
+      stops.push(segs[i][2] + ' ' + pct(a).toFixed(1) + '%', segs[i][2] + ' ' + pct(b).toFixed(1) + '%');
+    }
+    if (stops.length < 2) return null;
+    return 'linear-gradient(90deg,' + stops.join(',') + ')';
+  }
+
   function fmtClock(minutes) {
     if (minutes == null || isNaN(minutes)) return '--:--';
     var m = ((Math.round(minutes) % 1440) + 1440) % 1440;
@@ -224,6 +277,10 @@
     minutesInTz: minutesInTz,
     fmtClock: fmtClock,
     fmtDateLocal: fmtDateLocal,
+    todayInTz: todayInTz,
+    nowMinutesInTz: nowMinutesInTz,
+    addDays: addDays,
+    trackGradient: trackGradient,
     positionAt: positionAt,
     dayTimes: dayTimes,
     phaseOf: phaseOf,

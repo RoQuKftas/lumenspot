@@ -21,7 +21,9 @@
 <meta name="twitter:description" content="Pick a date and an hour: the 3D city, its shadows and the sun's ray are computed live.">
 <meta name="twitter:image" content="https://roqukftas.github.io/lumenspot/preview.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="css/styles.css?v=15">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="dns-prefetch" href="https://tiles.openfreemap.org">
+<link rel="stylesheet" href="css/styles.css?v=16">
 <script>
   /* lightweight runtime diagnostics: any script/style failure shows up here */
   window.__lsErrors = [];
@@ -63,7 +65,7 @@
           "name": "How does LumenSpot calculate the golden hour?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The sun's position is computed from the date, the coordinates and the local timezone with standard solar-position formulas (SunCalc). Golden hour is the window when the sun sits between roughly -4° and +6° above the horizon; blue hour is the -6° to -1° window around sunrise and sunset. All times are shown in the local time of the spot, not the visitor's timezone."
+            "text": "The sun's position is computed from the date, the coordinates and the local timezone with standard solar-position formulas (SunCalc). Golden hour is the window in which the sun sits between +6° and the horizon (sunset is about -0.8°); blue hour runs from sunset down to -6°. All times are shown in the local time of the spot, not the visitor's timezone."
           }
         },
         {
@@ -122,7 +124,7 @@
       <span class="brand-sub" data-i18n="brand.sub">PHOTO SPOTS · 3D SUN</span>
     </span>
   </a>
-  <nav class="topnav" aria-label="sections">
+  <nav class="topnav" id="topNav" aria-label="sections">
     <a href="#map" data-i18n="nav.map">지도</a>
     <a href="#cities" data-i18n="nav.cities">도시</a>
     <a href="#academy" data-i18n="nav.academy">강의</a>
@@ -131,6 +133,7 @@
     <a href="#guide" data-i18n="nav.guide">가이드</a>
   </nav>
   <div class="topbar-right">
+    <button id="menuBtn" class="menu-btn" type="button" aria-label="메뉴" aria-controls="topNav" aria-expanded="false" data-i18n-aria="menu.label">☰</button>
     <div class="lang-toggle" role="group" aria-label="language">
       <button type="button" data-set-lang="ko" class="active">KO</button>
       <button type="button" data-set-lang="en">EN</button>
@@ -166,7 +169,7 @@
   <aside class="panel panel-spots" id="panelSpots">
     <div class="panel-head">
       <h2><span data-i18n="spots.title">출사지</span> <span class="mono muted" id="spotCount" style="font-weight:600;">13</span></h2>
-      <button class="btn btn-ghost" type="button" id="locateBtn" title="현재 위치" aria-label="locate" style="padding:4px 8px;">◎</button>
+      <button class="btn btn-ghost" type="button" id="locateBtn" title="현재 위치" aria-label="현재 위치" data-i18n-title="spots.locate" data-i18n-aria="spots.locate" style="padding:4px 8px;">◎</button>
     </div>
     <div class="spots-tools">
       <label class="search-box">
@@ -189,7 +192,10 @@
   <aside class="panel panel-light" id="panelLight">
     <div class="panel-head">
       <h2><span data-i18n="light.title">빛 · 그림자</span></h2>
-      <span class="mono muted" id="tzLabel" style="font-size:10px;">Asia/Seoul</span>
+      <span class="panel-head-right">
+        <span class="mono muted" id="tzLabel" style="font-size:10px;">Asia/Seoul</span>
+        <button class="head-icon" id="shareBtn" type="button" title="이 빛을 링크로 공유" data-i18n-title="share.title" aria-label="이 빛을 링크로 공유" data-i18n-aria="share.title">🔗</button>
+      </span>
     </div>
     <div class="light-body">
       <div class="now-spot">
@@ -206,10 +212,13 @@
       </div>
 
       <div class="field-row">
+        <button class="day-btn" type="button" id="prevDay" aria-label="이전 날" data-i18n-aria="day.prev">‹</button>
         <input type="date" id="datePicker" value="2026-12-15">
+        <button class="day-btn" type="button" id="nextDay" aria-label="다음 날" data-i18n-aria="day.next">›</button>
         <button class="btn" type="button" id="todayBtn" data-i18n="light.today" style="padding:7px 10px;">오늘</button>
         <button class="play-btn" type="button" id="playBtn" aria-label="play the day">▶</button>
       </div>
+      <div class="next-window mono" id="nextWindow" hidden></div>
 
       <input type="range" id="timeSlider" min="300" max="1320" step="5" value="1020" aria-label="time of day">
       <div class="slider-ticks"><span>05:00</span><span>09:00</span><span>13:00</span><span>17:00</span><span>22:00</span></div>
@@ -495,10 +504,10 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/suncalc.js"></script>
 <script src="vendor/polygon-clipping.js"></script>
-<script src="js/sun.js?v=15"></script>
-<script src="js/spots-data.js?v=15"></script>
-<script src="js/academy.js?v=15"></script>
-<script src="js/map.js?v=16"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/sun.js?v=16"></script>
+<script src="js/spots-data.js?v=16"></script>
+<script src="js/academy.js?v=16"></script>
+<script src="js/map.js?v=17"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

@@ -327,8 +327,8 @@
         'The sun is gone. Tripod, long shutter and ISO do the work now.');
     } else if (phase === 'blue' || alt <= -1) {
       id = 'filters';
-      reason = L('블루아워 ' + Math.round(-alt) + '분 전후의 파랑 구간입니다. 삼각대와 2~8초 노출로 도시 조명을 담을 때입니다.',
-        'Blue hour, the sky about ' + Math.round(-alt) + '° below the horizon. Tripod and 2–8 second exposures for the city lights.');
+      reason = L('블루아워, 태양 고도 ' + alt.toFixed(1) + '° 부근의 파랑 구간입니다. 삼각대와 2~8초 노출로 도시 조명을 담을 때입니다.',
+        'Blue hour, the sun ' + Math.abs(alt).toFixed(1) + '° below the horizon. Tripod and 2–8 second exposures for the city lights.');
     } else if (alt <= 6) {
       id = ctx.cat === 'city' ? 'back-light' : 'three-hours';
       reason = L('태양 고도 ' + alt.toFixed(1) + '°, 골든아워 창 안입니다. 색이 가장 강한 10~20분이 지금입니다.',

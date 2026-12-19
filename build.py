@@ -57,6 +57,8 @@ CITY_HEAD = """<!DOCTYPE html>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{base}/cities/{slug}.html">
+<link rel="alternate" hreflang="ko" href="{base}/cities/{slug}.html">
+<link rel="alternate" hreflang="en" href="{base}/cities/{slug}.html?lang=en">
 <link rel="alternate" hreflang="x-default" href="{base}/cities/{slug}.html">
 <meta name="theme-color" content="#0d0e12">
 <meta property="og:type" content="article">
@@ -67,7 +69,7 @@ CITY_HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{base}/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}/preview.png">
-<link rel="stylesheet" href="../css/styles.css?v=15">
+<link rel="stylesheet" href="../css/styles.css?v=16">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -93,16 +95,16 @@ CITY_BODY = """
 <main class="section">
   <nav class="mono" style="font-size:10.5px; color:var(--muted-2); margin-bottom:14px;">
     <a href="../" style="text-decoration:none; color:var(--muted);">LumenSpot</a> /
-    <a href="../#cities" style="text-decoration:none; color:var(--muted);">Cities</a> /
-    <span>{name}</span>
+    <a href="../#cities" style="text-decoration:none; color:var(--muted);"><span data-lang="ko">도시</span><span data-lang="en">Cities</span></a> /
+    <span><span data-lang="ko">{name}</span><span data-lang="en">{name_en}</span></span>
   </nav>
-  <p class="eyebrow">CITY GUIDE · {country}</p>
+  <p class="eyebrow">CITY GUIDE · <span data-lang="ko">{country}</span><span data-lang="en">{country_en}</span></p>
   <h1><span data-lang="ko">{name} 출사지 골든아워</span><span data-lang="en">{name_en} golden hour photo spots</span></h1>
   <p class="lead"><span data-lang="ko">{blurb_ko}</span><span data-lang="en">{blurb_en}</span></p>
 
   <div class="card" style="margin-top:22px;">
     <h3><span data-lang="ko">오늘의 골든아워 · 블루아워</span><span data-lang="en">Today's golden &amp; blue hour</span></h3>
-    <p class="sub"><span data-lang="ko">{name} 현지 시각 기준 · 태양 고도 -4°~+6° 구간을 골든아워로 계산합니다</span><span data-lang="en">Local time in {name_en} · golden hour is the window with the sun between -4° and +6°</span></p>
+    <p class="sub"><span data-lang="ko">{name} 현지 시각 기준 · 태양 고도 +6°에서 지평선까지를 골든아워로, 해가 진 뒤 -6°까지를 블루아워로 계산합니다</span><span data-lang="en">Local time in {name_en} · golden hour is the window with the sun between +6° and the horizon; blue hour runs from sunset down to -6°</span></p>
     <div id="todayTable" class="mono" style="font-size:12px; color:var(--muted);">…</div>
   </div>
 
@@ -163,20 +165,25 @@ function renderToday() {{
       '<td style="padding:5px 8px; text-align:right;">' + f(w.sunset) + '</td>' +
       '<td style="padding:5px 0 5px 8px; text-align:right; color:var(--blue);">' + f(w.pmBlue && w.pmBlue[0]) + '–' + f(w.pmBlue && w.pmBlue[1]) + '</td></tr>';
   }}).join('');
-  var head = '<table style="width:100%; border-collapse:collapse;"><thead><tr style="font-size:10px; color:var(--muted-2);"><th style="text-align:left; padding-bottom:6px;">' + L.spot + '</th><th style="text-align:right;">' + L.rise + '</th><th style="text-align:right;">' + L.golden + '</th><th style="text-align:right;">' + L.set + '</th><th style="text-align:right;">' + L.blue + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  var head = '<table class="today-table" style="width:100%; border-collapse:collapse;"><thead><tr style="font-size:10px; color:var(--muted-2);"><th style="text-align:left; padding-bottom:6px;">' + L.spot + '</th><th style="text-align:right;">' + L.rise + '</th><th style="text-align:right;">' + L.golden + '</th><th style="text-align:right;">' + L.set + '</th><th style="text-align:right;">' + L.blue + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   document.getElementById('todayTable').innerHTML = head;
 }}
 renderToday();
 
+function applyLang(lang) {{
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.setAttribute('lang', lang);
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {{
+    b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
+  }});
+  var open = document.querySelector('a.pro-pill');
+  if (open) open.setAttribute('href', '../?city={slug}' + (lang === 'en' ? '&lang=en' : '') + '#map');
+  renderToday();
+}}
+if (new URLSearchParams(location.search).get('lang') === 'en') applyLang('en');
 document.querySelectorAll('[data-set-lang]').forEach(function (btn) {{
   btn.addEventListener('click', function () {{
-    var lang = btn.getAttribute('data-set-lang');
-    document.documentElement.setAttribute('data-lang', lang);
-    document.documentElement.setAttribute('lang', lang);
-    document.querySelectorAll('[data-set-lang]').forEach(function (b) {{
-      b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
-    }});
-    renderToday();
+    applyLang(btn.getAttribute('data-set-lang'));
   }});
 }});
 </script></body>
@@ -198,15 +205,15 @@ def spot_card(s):
       <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">
         <span data-lang="ko">{e(s['tipKo'])}</span><span data-lang="en">{e(s['tipEn'])}</span>
       </p>
-      <p class="mono" style="font-size:10.5px; color:var(--muted-2); margin:8px 0 0;">{e(s['addrKo'])}</p>
+      <p class="mono" style="font-size:10.5px; color:var(--muted-2); margin:8px 0 0;"><span data-lang="ko">{e(s['addrKo'])}</span><span data-lang="en">{e(s['addrEn'])}</span></p>
     </a>"""
 
 
 def other_city_card(c, current):
     spots = spots_of(c["slug"])
     return f"""    <a class="city-card" href="{c['slug']}.html">
-      <div class="row"><h3>{e(c['ko'])}</h3><span class="count">{len(spots)}</span></div>
-      <p>{e(c['blurbKo'])}</p>
+      <div class="row"><h3><span data-lang="ko">{e(c['ko'])}</span><span data-lang="en">{e(c['en'])}</span></h3><span class="count">{len(spots)}</span></div>
+      <p><span data-lang="ko">{e(c['blurbKo'])}</span><span data-lang="en">{e(c['blurbEn'])}</span></p>
     </a>"""
 
 
@@ -253,7 +260,7 @@ def build_city(slug):
     )
     others = "\n".join(other_city_card(o, slug) for o in CITIES if o["slug"] != slug)
     body = CITY_BODY.format(
-        name=e(c["ko"]), name_en=e(c["en"]), country=e(c["countryKo"]),
+        name=e(c["ko"]), name_en=e(c["en"]), country=e(c["countryKo"]), country_en=e(c["country"]),
         blurb_ko=e(c["blurbKo"]), blurb_en=e(c["blurbEn"]),
         slug=slug, count=n, cards="\n".join(spot_card(s) for s in spots),
         others=others,

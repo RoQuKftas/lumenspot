@@ -231,12 +231,9 @@
         type: 'Feature', properties: { kind: 'sundot' },
         geometry: { type: 'Point', coordinates: circlePoint(overlay.lat, overlay.lng, r * 0.9, overlay.az) }
       });
-    } else {
-      feats.push({
-        type: 'Feature', properties: { kind: 'sundot' },
-        geometry: { type: 'Point', coordinates: [overlay.lng, overlay.lat] }
-      });
     }
+    // Below the horizon the sun is not drawn at all: a sun disc parked on the
+    // subject used to read as a glowing dot sitting on the ground at night.
 
     src.setData({ type: 'FeatureCollection', features: feats });
 
@@ -707,11 +704,12 @@
 
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
       map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 90 }), 'bottom-right');
-      map.addControl(new maplibregl.AttributionControl({
+      var attribCtrl = new maplibregl.AttributionControl({
         compact: true,
         // the style's own tile attribution already carries OpenMapTiles + OpenStreetMap
         customAttribution: 'OpenFreeMap'
-      }), 'bottom-right');
+      });
+      map.addControl(attribCtrl, 'bottom-right');
 
       // night / golden tint layer inside the map, under the controls
       var veil = document.createElement('div');
@@ -736,6 +734,11 @@
         bldSrc = map.getSource('ls-bshadow');
         rebuildOverlay();
         resolve(map);
+        // The compact attribution opens expanded on first paint; fold it to the
+        // small (i) button right away and leave it to expand on click.
+        setTimeout(function () {
+          try { attribCtrl._updateCompactMinimize(); } catch (e) { /* older build — the CSS keeps it readable */ }
+        }, 1200);
       });
 
       map.on('click', function (e) {

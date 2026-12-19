@@ -12,8 +12,15 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
   `fill-extrusion` buildings, default view `pitch: 55`.
 - **Real solar position** — SunCalc is wrapped in a timezone-aware layer, so every time shown is
   the *local* time of the spot (Asia/Seoul, Asia/Tokyo, Europe/London, America/New_York), not the
-  visitor's timezone. Date picker + 05:00–22:00 slider (5-minute steps) + jump buttons for morning
-  golden hour, solar noon, evening golden hour and blue hour.
+  visitor's timezone. Date picker with ‹ › day buttons + 05:00–22:00 slider (5-minute steps) + jump
+  buttons for morning golden hour, solar noon, evening golden hour and blue hour. The slider track
+  itself is drawn from that day's real light windows (night → blue → golden → day → …), and when the
+  picked date is the spot's own today, the panel counts down to the next golden hour.
+- **Share any moment** — the share button in the light panel copies a link that carries the spot,
+  date, hour (and language), e.g. `?spot=fushimi&date=2026-12-21&t=16:53`; the app restores it.
+- **Saved spots & filters** — city and category chips wrap so every city is one tap away, plus a
+  ★ saved chip that lists the spots you starred (`localStorage`). Search, city and category filters
+  can be cleared from the empty state in one press.
 - **Light drives the 3D city** — `map.setLight({ anchor: 'map', position: [r, azimuth, polar] })`
   takes the sun's compass azimuth (0° = due north, clockwise) and its polar angle (0° = overhead)
   directly, and the colour follows the sun's colour temperature: amber at golden hour, white at
@@ -41,8 +48,11 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
   panel opens it in a modal.
 - 13 curated spots in 8 cities with EXIF presets and shooting tips, KO/EN toggle, showroom voting
   + leaderboard, lessons and a shooting streak (all stored in `localStorage`).
-- pSEO: `?city=seoul` views, a static city page per city under `cities/`, `sitemap.xml`,
-  `robots.txt`, canonical/hreflang/OG tags and JSON-LD (`WebApplication`, `FAQPage`, `CollectionPage`).
+- Mobile: a ☰ section menu in the sticky top bar; map controls (zoom, scale, attribution) are
+  themed dark and the attribution folds to its (i) button after load.
+- pSEO: `?city=seoul` views, a static city page per city under `cities/` (KO + EN via `?lang=en`,
+  hreflang alternates), `sitemap.xml`, `robots.txt`, canonical/hreflang/OG tags and JSON-LD
+  (`WebApplication`, `FAQPage`, `CollectionPage`).
 
 ## Files
 
