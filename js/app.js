@@ -195,7 +195,12 @@
     probe: null,
     playing: false,
     ready: false,
-    readyAt: 0
+    readyAt: 0,
+    // A spot opens at its own light: its local "today" and its evening golden hour.
+    // dateMode stays 'today' and lightMode names the light phase (am/noon/pm/blue) the
+    // view follows when another spot is opened, until the visitor sets a date or a clock time.
+    dateMode: 'today',
+    lightMode: 'pm'
   };
 
   function T(key) {
@@ -519,6 +524,18 @@
     state.spotId = id;
     state.probe = null;
     $('probe').classList.remove('show');
+    // Follow the new spot's own day and light phase (see state.dateMode / lightMode),
+    // so opening London or Tokyo from the list shows that city's golden hour, not 16:58 night.
+    if (state.dateMode === 'today' && s.tz) {
+      var td = S.todayInTz(s.tz);
+      if (td) { state.date = td; $('datePicker').value = td; }
+    }
+    if (state.lightMode) {
+      var jt = S.jumpTargets(s.lat, s.lng, state.date, s.tz || defaultTz());
+      var target = jt[state.lightMode] != null ? jt[state.lightMode] : jt.pm;
+      state.minutes = Math.max(300, Math.min(1320, Math.round(target)));
+      $('timeSlider').value = state.minutes;
+    }
     if (fly) {
       var zoom = s.user ? 16.2 : 16.1;
       window.LSMap.flyTo(s.lat, s.lng, { zoom: zoom, pitch: 58, duration: 1400 });
@@ -572,6 +589,10 @@
     else if (state.city !== 'all') params.set('city', state.city);
     if (state.spotId) params.set('spot', state.spotId);
     if (state.lang === 'en') params.set('lang', 'en');
+    // Keep the address bar equal to what the share button copies (spot + date + hour),
+    // so a reload or a copied URL keeps the moment on screen.
+    params.set('date', state.date);
+    params.set('t', S.fmtClock(state.minutes));
     var q = params.toString();
     history.replaceState(null, '', q ? '?' + q : location.pathname);
   }
@@ -695,28 +716,36 @@
     var slider = $('timeSlider');
     slider.addEventListener('input', function () {
       state.minutes = Number(slider.value);
+      state.lightMode = null; // the visitor picked an exact clock time
       stopPlay();
       updateLightUI();
     });
+    slider.addEventListener('change', function () { syncUrl(); });
 
     $('datePicker').value = state.date;
     $('datePicker').addEventListener('change', function () {
       state.date = this.value || todayIso();
+      state.dateMode = 'fixed';
       updateLightUI();
+      syncUrl();
     });
     function shiftDay(n) {
       state.date = S.addDays(state.date, n);
+      state.dateMode = 'fixed';
       $('datePicker').value = state.date;
       stopPlay();
       updateLightUI();
+      syncUrl();
     }
     if ($('prevDay')) $('prevDay').addEventListener('click', function () { shiftDay(-1); });
     if ($('nextDay')) $('nextDay').addEventListener('click', function () { shiftDay(1); });
     $('todayBtn').addEventListener('click', function () {
       var tz = (currentSpot() || {}).tz;
       state.date = (tz && S.todayInTz(tz)) || todayIso();
+      state.dateMode = 'today';
       $('datePicker').value = state.date;
       updateLightUI();
+      syncUrl();
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-jump]'), function (btn) {
@@ -728,9 +757,11 @@
         var key = btn.getAttribute('data-jump');
         var target = { am: t.am, noon: t.noon, pm: t.pm, blue: t.blue }[key];
         state.minutes = Math.max(300, Math.min(1320, target));
+        state.lightMode = key; // another spot will open at its own version of this light phase
         slider.value = state.minutes;
         stopPlay();
         updateLightUI();
+        syncUrl();
       });
     });
 
@@ -955,6 +986,7 @@
   function togglePlay() { if (state.playing) stopPlay(); else startPlay(); }
   function startPlay() {
     state.playing = true;
+    state.lightMode = null;
     $('playBtn').classList.add('on');
     $('playBtn').textContent = '❚❚';
     playTimer = setInterval(function () {
@@ -970,6 +1002,7 @@
     clearInterval(playTimer);
     $('playBtn').classList.remove('on');
     $('playBtn').textContent = '▶';
+    syncUrl();
   }
 
   /* ---------------- cities section ---------------- */
@@ -1321,9 +1354,11 @@
       target = t.noon;
     }
     state.minutes = Math.max(300, Math.min(1320, Math.round(target)));
+    state.lightMode = null;
     $('timeSlider').value = state.minutes;
     stopPlay();
     updateLightUI();
+    syncUrl();
     closeLessonModal();
     var stage = document.getElementById('map-stage');
     if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1366,6 +1401,7 @@
     var s = spotById(state.spotId);
     if (q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) {
       state.date = q.get('date');
+      state.dateMode = 'fixed';
     } else if (s && s.tz) {
       // "today" is the spot's own calendar day, not the visitor's
       var td = S.todayInTz(s.tz);
@@ -1373,8 +1409,12 @@
     }
     if (q.get('t')) {
       var m = q.get('t').match(/^(\d{1,2}):(\d{2})$/);
-      if (m) state.minutes = Math.max(300, Math.min(1320, Number(m[1]) * 60 + Number(m[2])));
-    } else if (s) {
+      if (m) {
+        state.minutes = Math.max(300, Math.min(1320, Number(m[1]) * 60 + Number(m[2])));
+        state.lightMode = null;
+      }
+    }
+    if (state.lightMode && s) {
       // default to the spot's evening golden hour
       var t = S.jumpTargets(s.lat, s.lng, state.date, s.tz || 'Asia/Seoul');
       state.minutes = Math.max(300, Math.min(1320, t.pm));

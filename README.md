@@ -16,8 +16,11 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
   buttons for morning golden hour, solar noon, evening golden hour and blue hour. The slider track
   itself is drawn from that day's real light windows (night → blue → golden → day → …), and when the
   picked date is the spot's own today, the panel counts down to the next golden hour.
+- **A spot opens at its own light** — opening a spot from the list, a city chip or a map marker sets the date to that spot's local today and the clock to its evening golden hour (London's 15:23 in December, not Seoul's 16:58), so an overseas spot never opens after dark. The morning-golden / noon / evening-golden / blue-hour buttons carry that phase to the next spot you open; as soon as you drag the slider or pick a date yourself, your exact date and hour are kept when you switch spots. City-page links (`?city=tokyo&spot=shibuya#map`) and the URL restore the same way.
 - **Share any moment** — the share button in the light panel copies a link that carries the spot,
-  date, hour (and language), e.g. `?spot=fushimi&date=2026-12-21&t=16:53`; the app restores it.
+  date, hour (and language), e.g. `?spot=fushimi&date=2026-12-21&t=16:53`; the app restores it, and
+  the address bar is kept equal to that link (`history.replaceState`) as you change spot, date or hour,
+  so a reload or a copied URL keeps the moment on screen. The canonical link stays clean (no date/hour).
 - **Saved spots & filters** — city and category chips wrap so every city is one tap away, plus a
   ★ saved chip that lists the spots you starred (`localStorage`). Search, city and category filters
   can be cleared from the empty state in one press.
