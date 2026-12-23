@@ -726,12 +726,14 @@
     $('datePicker').addEventListener('change', function () {
       state.date = this.value || todayIso();
       state.dateMode = 'fixed';
+      state.lightMode = null; // picking a date fixes the exact clock time across spots too
       updateLightUI();
       syncUrl();
     });
     function shiftDay(n) {
       state.date = S.addDays(state.date, n);
       state.dateMode = 'fixed';
+      state.lightMode = null; // same as picking a date: keep the exact hour when another spot opens
       $('datePicker').value = state.date;
       stopPlay();
       updateLightUI();
@@ -920,8 +922,10 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         var d = e.key === 'ArrowRight' ? 5 : -5;
         state.minutes = Math.max(300, Math.min(1320, state.minutes + d));
+        state.lightMode = null; // the visitor picked an exact clock time, same as the slider
         slider.value = state.minutes;
         updateLightUI();
+        syncUrl();
         e.preventDefault();
       }
     });
