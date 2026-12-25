@@ -1023,7 +1023,7 @@
         '<ul>' + spots.map(function (s) { return '<li>· ' + escapeHtml(spotName(s)) + '</li>'; }).join('') + '</ul>' +
         '<div class="mini-actions" style="margin-top:12px;">' +
         '<a class="btn btn-primary" href="?city=' + c.slug + (state.lang === 'en' ? '&lang=en' : '') + '#map">' + T('cities.open') + '</a>' +
-        '<a class="btn btn-ghost" href="cities/' + c.slug + '.html">' + T('cities.guide') + '</a>' +
+        '<a class="btn btn-ghost" href="cities/' + c.slug + '.html' + (state.lang === 'en' ? '?lang=en' : '') + '">' + T('cities.guide') + '</a>' +
         '</div></div>';
     }).join('');
   }

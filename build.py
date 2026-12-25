@@ -108,7 +108,7 @@ CITY_BODY = """
     <div id="todayTable" class="mono" style="font-size:12px; color:var(--muted);">…</div>
   </div>
 
-  <h2 style="margin-top:40px; font-size:20px;"><span data-lang="ko">{name} 출사지 {count}곳</span><span data-lang="en">{count} photo spots in {name_en}</span></h2>
+  <h2 style="margin-top:40px; font-size:20px;"><span data-lang="ko">{name} 출사지 {count}곳</span><span data-lang="en">{count} {spot_word_en} in {name_en}</span></h2>
   <div class="grid-2" style="margin-top:14px;">
 {cards}
   </div>
@@ -170,14 +170,53 @@ function renderToday() {{
 }}
 renderToday();
 
+var CITY_META = {{
+  slug: {slug_json},
+  base: {base_json},
+  ko: {{ title: {title_ko_json}, desc: {desc_ko_json} }},
+  en: {{ title: {title_en_json}, desc: {desc_en_json} }}
+}};
+function cityUrl(lang) {{
+  return CITY_META.base + '/cities/' + CITY_META.slug + '.html' + (lang === 'en' ? '?lang=en' : '');
+}}
 function applyLang(lang) {{
+  if (lang !== 'en') lang = 'ko';
   document.documentElement.setAttribute('data-lang', lang);
   document.documentElement.setAttribute('lang', lang);
   document.querySelectorAll('[data-set-lang]').forEach(function (b) {{
     b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
   }});
-  var open = document.querySelector('a.pro-pill');
-  if (open) open.setAttribute('href', '../?city={slug}' + (lang === 'en' ? '&lang=en' : '') + '#map');
+  var m = CITY_META[lang];
+  document.title = m.title;
+  [['meta[name="description"]', m.desc, 'content'],
+   ['meta[property="og:title"]', m.title, 'content'],
+   ['meta[property="og:description"]', m.desc, 'content'],
+   ['meta[property="og:url"]', cityUrl(lang), 'content'],
+   ['link[rel="canonical"]', cityUrl(lang), 'href']].forEach(function (p) {{
+    var el = document.querySelector(p[0]);
+    if (el) el.setAttribute(p[2], p[1]);
+  }});
+  // Carry the language choice into every internal link on this page.
+  document.querySelectorAll('a[href]').forEach(function (a) {{
+    var raw = a.getAttribute('href');
+    if (!raw || raw.charAt(0) === '#' || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+    if (/sitemap\\.xml$/i.test(raw)) return;
+    var hashIdx = raw.indexOf('#');
+    var hash = hashIdx >= 0 ? raw.slice(hashIdx) : '';
+    var base = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+    var qIdx = base.indexOf('?');
+    var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+    var params = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+    if (lang === 'en') params.set('lang', 'en'); else params.delete('lang');
+    var q = params.toString();
+    a.setAttribute('href', path + (q ? '?' + q : '') + hash);
+  }});
+  try {{
+    var here = new URLSearchParams(location.search);
+    if (lang === 'en') here.set('lang', 'en'); else here.delete('lang');
+    var qs = here.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }} catch (e) {{}}
   renderToday();
 }}
 if (new URLSearchParams(location.search).get('lang') === 'en') applyLang('en');
@@ -221,10 +260,16 @@ def build_city(slug):
     c = CITY_BY_SLUG[slug]
     spots = spots_of(slug)
     n = len(spots)
+    spot_word_en = "photo spot" if n == 1 else "photo spots"
     title = f"{c['ko']} 출사지 골든아워 · {n}곳 빛 계산 — LumenSpot"
     desc = (
         f"{c['ko']} 출사지 {n}곳의 오늘 골든아워·블루아워와 EXIF 프리셋. "
         f"태양 고도·방위각·그림자를 3D 지도에서 실시간으로 계산합니다. {c['blurbKo']}"
+    )
+    title_en = f"{n} {spot_word_en} in {c['en']} — golden hour & live light map — LumenSpot"
+    desc_en = (
+        f"Today's golden and blue hour for {n} {spot_word_en} in {c['en']}, with EXIF presets. "
+        f"Sun altitude, azimuth and cast shadows computed live on a 3D map. {c['blurbEn']}"
     )
     ld = {
         "@context": "https://schema.org",
@@ -262,8 +307,13 @@ def build_city(slug):
     body = CITY_BODY.format(
         name=e(c["ko"]), name_en=e(c["en"]), country=e(c["countryKo"]), country_en=e(c["country"]),
         blurb_ko=e(c["blurbKo"]), blurb_en=e(c["blurbEn"]),
-        slug=slug, count=n, cards="\n".join(spot_card(s) for s in spots),
+        slug=slug, count=n, spot_word_en=spot_word_en, cards="\n".join(spot_card(s) for s in spots),
         others=others,
+        slug_json=json.dumps(slug), base_json=json.dumps(BASE),
+        title_ko_json=json.dumps(title, ensure_ascii=False),
+        desc_ko_json=json.dumps(desc, ensure_ascii=False),
+        title_en_json=json.dumps(title_en, ensure_ascii=False),
+        desc_en_json=json.dumps(desc_en, ensure_ascii=False),
         spots_json=json.dumps(
             [{"ko": s["ko"], "en": s["en"], "lat": s["lat"], "lng": s["lng"], "tz": s["tz"]} for s in spots],
             ensure_ascii=False,

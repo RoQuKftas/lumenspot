@@ -167,14 +167,53 @@ function renderToday() {
 }
 renderToday();
 
+var CITY_META = {
+  slug: "bucheon",
+  base: "https://roqukftas.github.io/lumenspot",
+  ko: { title: "부천 출사지 골든아워 · 2곳 빛 계산 — LumenSpot", desc: "부천 출사지 2곳의 오늘 골든아워·블루아워와 EXIF 프리셋. 태양 고도·방위각·그림자를 3D 지도에서 실시간으로 계산합니다. 중앙공원 메타세쿼이아 길과 상동호수공원, 동네 산책 스냅의 출발점." },
+  en: { title: "2 photo spots in Bucheon — golden hour & live light map — LumenSpot", desc: "Today's golden and blue hour for 2 photo spots in Bucheon, with EXIF presets. Sun altitude, azimuth and cast shadows computed live on a 3D map. Metasequoia avenues and lake decks — the home base for quiet neighbourhood snaps." }
+};
+function cityUrl(lang) {
+  return CITY_META.base + '/cities/' + CITY_META.slug + '.html' + (lang === 'en' ? '?lang=en' : '');
+}
 function applyLang(lang) {
+  if (lang !== 'en') lang = 'ko';
   document.documentElement.setAttribute('data-lang', lang);
   document.documentElement.setAttribute('lang', lang);
   document.querySelectorAll('[data-set-lang]').forEach(function (b) {
     b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
   });
-  var open = document.querySelector('a.pro-pill');
-  if (open) open.setAttribute('href', '../?city=bucheon' + (lang === 'en' ? '&lang=en' : '') + '#map');
+  var m = CITY_META[lang];
+  document.title = m.title;
+  [['meta[name="description"]', m.desc, 'content'],
+   ['meta[property="og:title"]', m.title, 'content'],
+   ['meta[property="og:description"]', m.desc, 'content'],
+   ['meta[property="og:url"]', cityUrl(lang), 'content'],
+   ['link[rel="canonical"]', cityUrl(lang), 'href']].forEach(function (p) {
+    var el = document.querySelector(p[0]);
+    if (el) el.setAttribute(p[2], p[1]);
+  });
+  // Carry the language choice into every internal link on this page.
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var raw = a.getAttribute('href');
+    if (!raw || raw.charAt(0) === '#' || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+    if (/sitemap\.xml$/i.test(raw)) return;
+    var hashIdx = raw.indexOf('#');
+    var hash = hashIdx >= 0 ? raw.slice(hashIdx) : '';
+    var base = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+    var qIdx = base.indexOf('?');
+    var path = qIdx >= 0 ? base.slice(0, qIdx) : base;
+    var params = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '');
+    if (lang === 'en') params.set('lang', 'en'); else params.delete('lang');
+    var q = params.toString();
+    a.setAttribute('href', path + (q ? '?' + q : '') + hash);
+  });
+  try {
+    var here = new URLSearchParams(location.search);
+    if (lang === 'en') here.set('lang', 'en'); else here.delete('lang');
+    var qs = here.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  } catch (e) {}
   renderToday();
 }
 if (new URLSearchParams(location.search).get('lang') === 'en') applyLang('en');
