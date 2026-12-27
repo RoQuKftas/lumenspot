@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="dns-prefetch" href="https://tiles.openfreemap.org">
-<link rel="stylesheet" href="css/styles.css?v=16">
+<link rel="stylesheet" href="css/styles.css?v=17">
 <script>
   /* lightweight runtime diagnostics: any script/style failure shows up here */
   window.__lsErrors = [];
@@ -213,14 +213,14 @@
 
       <div class="field-row">
         <button class="day-btn" type="button" id="prevDay" aria-label="이전 날" data-i18n-aria="day.prev">‹</button>
-        <input type="date" id="datePicker" value="2026-12-15">
+        <input type="date" id="datePicker" value="2026-12-15" aria-label="날짜" data-i18n-aria="date.label">
         <button class="day-btn" type="button" id="nextDay" aria-label="다음 날" data-i18n-aria="day.next">›</button>
         <button class="btn" type="button" id="todayBtn" data-i18n="light.today" style="padding:7px 10px;">오늘</button>
-        <button class="play-btn" type="button" id="playBtn" aria-label="play the day">▶</button>
+        <button class="play-btn" type="button" id="playBtn" aria-label="하루 재생" data-i18n-aria="play.label">▶</button>
       </div>
       <div class="next-window mono" id="nextWindow" hidden></div>
 
-      <input type="range" id="timeSlider" min="300" max="1320" step="5" value="1020" aria-label="time of day">
+      <input type="range" id="timeSlider" min="300" max="1320" step="5" value="1020" aria-label="시간" data-i18n-aria="slider.label">
       <div class="slider-ticks"><span>05:00</span><span>09:00</span><span>13:00</span><span>17:00</span><span>22:00</span></div>
 
       <div class="jump-row">
@@ -508,6 +508,6 @@
 <script src="js/spots-data.js?v=17"></script>
 <script src="js/academy.js?v=17"></script>
 <script src="js/map.js?v=17"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>

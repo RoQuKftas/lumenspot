@@ -26,6 +26,7 @@
       'locate.fail': '현재 위치를 가져오지 못했습니다. 브라우저 위치 권한을 확인하세요.',
       'chip.saved': '★ 저장',
       'day.prev': '이전 날', 'day.next': '다음 날',
+      'date.label': '날짜', 'slider.label': '시간', 'play.label': '하루 재생', 'pause.label': '일시정지',
       'next.am': '아침 골든아워', 'next.pm': '저녁 골든아워',
       'next.in': '다음 골든아워까지 {d} · {w} {t}',
       'next.now': '지금 {w} · {t}까지',
@@ -112,6 +113,7 @@
       'locate.fail': 'Could not get your location — check the browser permission.',
       'chip.saved': '★ Saved',
       'day.prev': 'Previous day', 'day.next': 'Next day',
+      'date.label': 'Date', 'slider.label': 'Time of day', 'play.label': 'Play the day', 'pause.label': 'Pause the day',
       'next.am': 'morning golden hour', 'next.pm': 'evening golden hour',
       'next.in': 'Next golden hour in {d} · {w} {t}',
       'next.now': '{w} now · until {t}',
@@ -670,6 +672,7 @@
       el.classList.toggle('active', el.getAttribute('data-set-lang') === state.lang);
     });
     $('proToggle').textContent = state.pro ? (state.lang === 'en' ? 'PRO ON' : 'PRO 활성') : 'FREE';
+    $('playBtn').setAttribute('aria-label', T(state.playing ? 'pause.label' : 'play.label'));
     updateProUi();
     renderCityStrip();
     renderSpots();
@@ -993,6 +996,7 @@
     state.lightMode = null;
     $('playBtn').classList.add('on');
     $('playBtn').textContent = '❚❚';
+    $('playBtn').setAttribute('aria-label', T('pause.label'));
     playTimer = setInterval(function () {
       state.minutes += 10;
       if (state.minutes > 1320) state.minutes = 300;
@@ -1006,6 +1010,7 @@
     clearInterval(playTimer);
     $('playBtn').classList.remove('on');
     $('playBtn').textContent = '▶';
+    $('playBtn').setAttribute('aria-label', T('play.label'));
     syncUrl();
   }
 

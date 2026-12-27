@@ -69,7 +69,7 @@ CITY_HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{base}/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}/preview.png">
-<link rel="stylesheet" href="../css/styles.css?v=16">
+<link rel="stylesheet" href="../css/styles.css?v=17">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
