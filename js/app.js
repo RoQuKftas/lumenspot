@@ -216,6 +216,19 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
 
+  /** True only for a real calendar day: 2026-02-31 fails instead of rolling over to 3 March. */
+  function realIsoDate(str) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str || '')) return false;
+    var b = str.split('-').map(Number);
+    var d = new Date(Date.UTC(b[0], b[1] - 1, b[2]));
+    return d.getUTCFullYear() === b[0] && d.getUTCMonth() === b[1] - 1 && d.getUTCDate() === b[2];
+  }
+
+  /** The spot's own calendar day (the visitor's when the spot has no timezone). */
+  function spotToday(s) {
+    return (s && s.tz && S.todayInTz(s.tz)) || todayIso();
+  }
+
   /* ---------------- data helpers ---------------- */
   function userSpots() {
     try { return JSON.parse(localStorage.getItem('ls.userspots') || '[]'); } catch (e) { return []; }
@@ -727,9 +740,16 @@
 
     $('datePicker').value = state.date;
     $('datePicker').addEventListener('change', function () {
-      state.date = this.value || todayIso();
-      state.dateMode = 'fixed';
-      state.lightMode = null; // picking a date fixes the exact clock time across spots too
+      if (realIsoDate(this.value)) {
+        state.date = this.value;
+        state.dateMode = 'fixed';
+        state.lightMode = null; // picking a date fixes the exact clock time across spots too
+      } else {
+        // A cleared or incomplete date falls back to the spot's own “today”, like the Today button.
+        state.date = spotToday(currentSpot());
+        state.dateMode = 'today';
+      }
+      this.value = state.date; // the field always shows the day the panel is using
       updateLightUI();
       syncUrl();
     });
@@ -1408,13 +1428,23 @@
       if (first && !q.get('spot')) state.spotId = first.id;
     }
     var s = spotById(state.spotId);
-    if (q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) {
+    var linkFixed = false;
+    // A link can name a city filter and a spot from another city (?city=seoul&spot=towerbridge).
+    // Let the spot win so the list and the light panel show the same place.
+    if (s && !s.user && state.city !== 'all' && state.city !== 'saved' && s.city && s.city !== state.city) {
+      state.city = s.city;
+      linkFixed = true;
+    }
+    if (q.get('date') && realIsoDate(q.get('date'))) {
       state.date = q.get('date');
       state.dateMode = 'fixed';
-    } else if (s && s.tz) {
-      // "today" is the spot's own calendar day, not the visitor's
-      var td = S.todayInTz(s.tz);
-      if (td) state.date = td;
+    } else {
+      if (q.get('date')) linkFixed = true; // not a real day (2026-02-31, 2026-13-40): use the spot's today
+      if (s && s.tz) {
+        // "today" is the spot's own calendar day, not the visitor's
+        var td = S.todayInTz(s.tz);
+        if (td) state.date = td;
+      }
     }
     if (q.get('t')) {
       var m = q.get('t').match(/^(\d{1,2}):(\d{2})$/);
@@ -1428,6 +1458,7 @@
       var t = S.jumpTargets(s.lat, s.lng, state.date, s.tz || 'Asia/Seoul');
       state.minutes = Math.max(300, Math.min(1320, t.pm));
     }
+    if (linkFixed) syncUrl(); // keep the address bar equal to the state we actually opened
   }
 
   function init() {
