@@ -860,3 +860,50 @@ html[data-lang="en"] [data-lang="ko"] { display: none !important; }
   html { scroll-behavior: auto; }
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ---------- world golden-hour hub CTA (cities section) ---------- */
+.city-hub-cta {
+  margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px 14px; padding: 14px 16px;
+  border: 1px solid rgba(242, 163, 60, 0.35); border-radius: var(--radius);
+  background: linear-gradient(150deg, var(--amber-soft), rgba(255, 255, 255, 0.02));
+}
+.city-hub-cta b { display: block; font-size: 14px; letter-spacing: -0.2px; }
+.city-hub-cta span { font-size: 12px; color: var(--muted); }
+.city-hub-cta .btn { white-space: nowrap; }
+
+/* ---------- night / sky mode (light panel) ---------- */
+.night-box {
+  margin-top: 8px; padding: 10px 11px; border-radius: 12px;
+  border: 1px solid rgba(111, 140, 255, 0.32);
+  background: linear-gradient(160deg, rgba(26, 34, 56, 0.85), rgba(18, 20, 26, 0.5));
+}
+.night-box[hidden] { display: none; }
+.moon-row { display: flex; align-items: center; gap: 10px; }
+.moon-glyph { width: 42px; height: 42px; flex: 0 0 auto; }
+.moon-glyph svg { display: block; }
+.moon-meta { min-width: 0; }
+.moon-meta b { display: block; font-size: 13px; letter-spacing: -0.1px; }
+.moon-meta span { font-size: 10.5px; }
+.night-stats { margin-top: 8px; }
+.night-line {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin-top: 8px; font-size: 10.5px; color: var(--muted);
+}
+.night-line b { font-size: 10.5px; color: var(--ink); text-align: right; }
+.night-line.small { font-size: 10px; }
+.night-verdict {
+  margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 11px; line-height: 1.5;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+}
+.night-verdict.good { border-color: rgba(70, 193, 145, 0.45); background: var(--green-soft); color: #c9f2e0; }
+.night-verdict.fair { border-color: rgba(242, 163, 60, 0.4); background: var(--amber-soft); color: var(--amber-2); }
+.night-verdict.poor { border-color: rgba(239, 107, 90, 0.4); background: rgba(239, 107, 90, 0.10); color: #ffc4bb; }
+.night-link { margin-top: 9px; width: 100%; font-size: 11px; padding: 7px 8px; text-align: center; }
+
+@media (max-width: 560px) {
+  .city-hub-cta { padding: 12px 13px; }
+  .city-hub-cta .btn { width: 100%; justify-content: center; }
+}
+
+.night-stats .stat b { font-size: 12px; white-space: nowrap; }

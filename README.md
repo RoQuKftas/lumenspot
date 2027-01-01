@@ -56,19 +56,55 @@ sun's ray, its day-long path and the subject's cast shadow are drawn on the map 
 - pSEO: `?city=seoul` views, a static city page per city under `cities/` (KO + EN via `?lang=en`,
   hreflang alternates), `sitemap.xml`, `robots.txt`, canonical/hreflang/OG tags and JSON-LD
   (`WebApplication`, `FAQPage`, `CollectionPage`).
+- **Golden-hour city pages (100 cities × KO/EN/JA = 300 pages)** — `golden-hour/<slug>/<lang>/`
+  plus hub pages `golden-hour/` (KO), `/en/`, `/ja/`. Each page is rendered at build time from
+  real solar maths (today's sunrise, sunset, morning/evening golden and blue hour, solar noon,
+  noon altitude, sunset azimuth and a 1.7 m shadow length; a 7-day table; a 12-month sunrise/sunset
+  table) and a small script refreshes the times for the visitor's own *today* in the city's time
+  zone. Each page has canonical + hreflang (ko/en/ja/x-default), OG/Twitter meta, JSON-LD
+  (`WebPage`, `FAQPage`, `BreadcrumbList`) and a "Open on the 3D map" button that deep-links the
+  app (`?city=…` for the curated spots, otherwise `?lat=&lng=&tz=&name=`).
+- **7-day golden-hour calendar + light score + share card** — a section under the map follows the
+  selected spot (or any point clicked on the map / opened by coordinates) and shows the next 7 days
+  of sunrise, sunset, golden and blue hour, plus a 0–100 *light score* that combines the golden
+  hour length (astronomy) with cloud cover, precipitation and visibility from the free Open-Meteo
+  API (key-free, CORS-enabled; if the fetch fails the table falls back to astronomy only and says
+  so). The best day gets a badge. A share link copies the current URL, and "share card PNG"
+  renders a 1200×630 canvas card that downloads as an image. The same module (`js/golden7.js`)
+  powers the city pages and their share buttons.
+- **Night / sky mode** — a toggle in the light panel opens a moon block computed for the selected
+  date and time at the place: phase name + lit fraction with an SVG moon glyph, moon altitude and
+  azimuth, moonrise/moonset for the local calendar day, the astronomical-night window (sun below
+  −18°), a "good for stars?" verdict from moon brightness during that window, the next full and
+  new moon dates, and a link to the Light Pollution Map at the same coordinates.
+- **Embed widget** — `embed/` is a generator (city, size and language pickers, live preview,
+  copyable `<iframe>` snippet) and `embed/widget.html` is the lightweight widget itself (SunCalc +
+  sun.js + a ~20 KB city list, no map library): today's sunrise/sunset, golden and blue hour, a
+  day-phase bar with a "now" marker and a countdown to the next golden hour, in KO/EN/JA.
 
 ## Files
 
 ```
 index.html            app shell (UI + static copy for search engines)
-css/styles.css        theme
+css/styles.css        theme (+ night-mode block)
+css/golden7.css       shared 7-day calendar table styles (app + city pages)
+css/guide.css         golden-hour city pages, hub and embed generator
 js/sun.js             timezone-aware solar position + light/sky/phase model
 js/map.js             MapLibre init, sun overlay layers, shadow projection, markers
-js/app.js             state, i18n, panels, academy, community, pSEO routing
+js/app.js             state, i18n, panels, academy, community, pSEO routing, calendar, night mode
 js/academy.js         photography course data (chapters, lessons, recommendation)
+js/golden7.js         7-day astronomy + Open-Meteo light score + share card (KO/EN/JA)
+js/golden-page.js     runtime for the static golden-hour city pages
 js/spots-data.js      generated data bundle (do not edit)
-data/spots.json       single source of truth for cities + spots
-build.py              writes js/spots-data.js, cities/*.html, sitemap.xml, robots.txt
+js/world-cities-data.js  generated 100-city list for the embed widget (do not edit)
+data/spots.json       single source of truth for curated cities + spots
+data/world-cities.json  100 world cities (KO/EN/JA names, lat/lng, IANA tz, region)
+solar.py              build-time port of SunCalc (checked against js/sun.js)
+build.py              writes js/spots-data.js, cities/*.html, sitemap.xml, robots.txt, calls build_world
+build_world.py        writes golden-hour/<slug>/<lang>/ (300), golden-hour/{,en/,ja/} hubs, embed data
+embed/index.html      widget generator (pick city/size/language, copy iframe snippet)
+embed/widget.html     the iframe widget itself
+golden-hour/          generated static pages (do not edit)
 vendor/               maplibre-gl 5.24.2, suncalc 1.9.0, polygon-clipping 0.15.7 (vendored)
 ```
 
@@ -81,8 +117,13 @@ python3 -m http.server 8000     # then open http://localhost:8000
 ## Rebuild static pages
 
 ```bash
-python3 build.py
+python3 build.py      # 8 city guides + 300 golden-hour pages + 3 hubs + sitemap
 ```
+
+The build is offline: the city pages carry an astronomy snapshot for the build date and the
+browser refreshes it for today's date, layering the Open-Meteo forecast into the light score
+(falling back to astronomy-only if the API cannot be reached). `solar.py` mirrors the SunCalc
+formulas in `vendor/suncalc.js` minute for minute, so the static HTML and the JavaScript agree.
 
 ## Deploy
 

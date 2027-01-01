@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LumenSpot — 3D 골든아워 지도: 13개 출사지의 실제 빛·그림자 계산</title>
-<meta name="description" content="세계 13개 출사지의 태양 고도·방위각·골든아워를 3D 지도 위에서 실시간으로 계산합니다. 날짜와 시간을 움직이면 3D 건물의 조명과 그림자, 태양 광선이 함께 바뀝니다. 서울·부천·부산·제주·교토·도쿄·런던·뉴욕.">
+<title>LumenSpot — 3D 골든아워 지도: 13개 출사지의 빛·그림자와 전 세계 100개 도시 골든아워 시간</title>
+<meta name="description" content="세계 13개 출사지의 태양 고도·방위각·골든아워를 3D 지도 위에서 실시간으로 계산합니다. 날짜와 시간을 움직이면 3D 건물의 조명과 그림자, 태양 광선이 함께 바뀝니다. 7일 골든아워 캘린더·빛 점수, 야간 모드(달 위상·월출몰), 100개 도시 골든아워 페이지와 임베드 위젯도 제공합니다.">
 <meta name="keywords" content="golden hour calculator, photo spots map, 3D map sun position, 출사지, 골든아워, 블루아워, 태양 방위각, 사진 명소">
 <link rel="canonical" href="https://roqukftas.github.io/lumenspot/">
 <link rel="alternate" hreflang="ko" href="https://roqukftas.github.io/lumenspot/">
@@ -23,7 +23,8 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="dns-prefetch" href="https://tiles.openfreemap.org">
-<link rel="stylesheet" href="css/styles.css?v=17">
+<link rel="stylesheet" href="css/styles.css?v=18">
+<link rel="stylesheet" href="css/golden7.css?v=1">
 <script>
   /* lightweight runtime diagnostics: any script/style failure shows up here */
   window.__lsErrors = [];
@@ -49,6 +50,9 @@
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "featureList": [
         "Live solar altitude, azimuth and colour temperature",
+        "7-day golden hour calendar with a cloud-weighted light score",
+        "Night mode: moon phase, moonrise/moonset and moon altitude",
+        "Embeddable golden hour widget for other sites"
         "MapLibre 3D buildings lit by the real sun",
         "Cast shadows of every building, projected from its real footprint and height",
         "Sun ray, sun path arc and subject shadow projection",
@@ -126,6 +130,7 @@
   </a>
   <nav class="topnav" id="topNav" aria-label="sections">
     <a href="#map" data-i18n="nav.map">지도</a>
+    <a href="#calendar" data-i18n="nav.calendar">7일</a>
     <a href="#cities" data-i18n="nav.cities">도시</a>
     <a href="#academy" data-i18n="nav.academy">강의</a>
     <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
@@ -281,6 +286,30 @@
         <button class="toggle-switch active" type="button" id="bldToggle2" role="switch" aria-checked="true" aria-label="building shadows"><span></span></button>
       </div>
 
+      <div class="layer-row">
+        <span data-i18n="night.toggle">🌙 야간·천체 모드</span>
+        <button class="toggle-switch" type="button" id="nightToggle" role="switch" aria-checked="false" aria-label="night mode"><span></span></button>
+      </div>
+      <div class="night-box" id="nightBox" hidden>
+        <div class="moon-row">
+          <div class="moon-glyph" id="moonGlyph" aria-hidden="true"></div>
+          <div class="moon-meta">
+            <b id="moonPhaseName">-</b>
+            <span class="mono muted" id="moonIllum">-</span>
+          </div>
+        </div>
+        <div class="stat-grid night-stats">
+          <div class="stat"><b id="moonAlt">-</b><i data-i18n="night.alt">달 고도</i></div>
+          <div class="stat"><b id="moonAz">-</b><i data-i18n="night.az">달 방위각</i></div>
+          <div class="stat"><b id="moonRise">-</b><i data-i18n="night.rise">월출</i></div>
+          <div class="stat"><b id="moonSet">-</b><i data-i18n="night.set">월몰</i></div>
+        </div>
+        <div class="night-line"><span data-i18n="night.dark">천문 박명 없는 밤</span><b id="nightDark" class="mono">-</b></div>
+        <div class="night-verdict" id="nightVerdict">-</div>
+        <div class="night-line small"><span data-i18n="night.nextMoon">다음 보름달 · 삭</span><b id="nightNextMoon" class="mono">-</b></div>
+        <a class="btn btn-ghost night-link" id="lightPollutionLink" href="#" target="_blank" rel="noopener"><span data-i18n="night.pollution">광공해 지도에서 이 위치 확인</span> ↗</a>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <span class="mono muted" style="font-size:10px;" data-i18n="exif.title">카메라 세팅 (EXIF)</span>
         <span class="mono" id="lockTag" style="font-size:10px; color:var(--amber);"></span>
@@ -332,6 +361,33 @@
   </div>
 </main>
 
+<section class="section" id="calendar">
+  <div class="section-head">
+    <p class="eyebrow" data-i18n="cal.eyebrow">7-DAY LIGHT</p>
+    <h2 data-i18n="cal.h2">7일 골든아워 캘린더</h2>
+    <p class="lead" data-i18n="cal.lead">선택한 위치의 향후 7일 일출·일몰·골든아워·블루아워와 구름을 반영한 빛 점수를 보여 줍니다. 지도에서 다른 지점을 클릭하면 그 위치 기준으로 바뀝니다.</p>
+  </div>
+  <div class="g7-card">
+    <div class="g7-head">
+      <div class="g7-place">
+        <b id="calPlace">-</b>
+        <span class="mono muted" id="calRange">-</span>
+      </div>
+      <div class="g7-actions">
+        <button class="btn" type="button" id="calShareLink">🔗 <span data-i18n="cal.shareLink">공유 링크</span></button>
+        <button class="btn btn-primary" type="button" id="calShareCard">⬇ <span data-i18n="cal.shareCard">공유 카드 PNG</span></button>
+      </div>
+    </div>
+    <div class="g7-wrap">
+      <table class="g7-table">
+        <thead id="calHead"></thead>
+        <tbody id="calBody"></tbody>
+      </table>
+    </div>
+    <div class="g7-foot"><span id="calNote"></span></div>
+  </div>
+</section>
+
 <div class="modal" id="academyModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalKicker">
     <div class="modal-head">
@@ -349,6 +405,13 @@
     <p class="lead" data-i18n="cities.lead">각 도시 페이지에서 그날의 골든아워와 출사지별 EXIF 프리셋을 확인하고, 3D 지도에서 바로 빛을 확인하세요.</p>
   </div>
   <div class="city-grid" id="cityGrid"></div>
+  <div class="city-hub-cta">
+    <div>
+      <b data-i18n="cities.worldTitle">전 세계 100개 도시 골든아워 시간</b>
+      <span data-i18n="cities.worldLead">각 도시의 오늘 일출·일몰·골든아워와 7일 캘린더, 월별 표를 정적 페이지로 제공합니다.</span>
+    </div>
+    <a class="btn btn-primary" id="worldHubLink" href="golden-hour/" data-i18n="cities.worldBtn">도시별 골든아워 보기 →</a>
+  </div>
 </section>
 
 <section class="section" id="academy">
@@ -497,6 +560,8 @@
     <a href="#showroom" data-i18n="nav.showroom">쇼룸</a>
     <a href="#learn" data-i18n="nav.practice">연습</a>
     <a href="#guide" data-i18n="nav.guide">가이드</a>
+    <a id="footCities" href="golden-hour/" data-i18n="foot.cities">도시별 골든아워</a>
+    <a id="footEmbed" href="embed/" data-i18n="foot.embed">임베드 위젯</a>
     <a href="sitemap.xml">sitemap</a>
   </div>
 </footer>
@@ -504,10 +569,11 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/suncalc.js"></script>
 <script src="vendor/polygon-clipping.js"></script>
-<script src="js/sun.js?v=16"></script>
+<script src="js/sun.js?v=17"></script>
 <script src="js/spots-data.js?v=17"></script>
 <script src="js/academy.js?v=17"></script>
 <script src="js/map.js?v=17"></script>
-<script src="js/app.js?v=21"></script>
+<script src="js/golden7.js?v=1"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

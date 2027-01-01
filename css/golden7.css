@@ -1,0 +1,73 @@
+/* LumenSpot — shared 7-day golden-hour calendar styles (main app + golden-hour city pages) */
+.g7-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.g7-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.g7-place { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g7-place b { font-size: 16px; letter-spacing: -0.2px; }
+.g7-place span { font-size: 11px; color: var(--muted-2); }
+.g7-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.g7-actions .btn { padding: 7px 11px; font-size: 11.5px; }
+.g7-wrap {
+  width: 100%; overflow-x: auto; border: 1px solid var(--line);
+  border-radius: 12px; background: rgba(0, 0, 0, 0.18);
+  -webkit-overflow-scrolling: touch;
+}
+.g7-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12px; }
+.g7-table th {
+  text-align: right; padding: 9px 10px; font-size: 9.5px; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--muted-2); font-weight: 700;
+  background: rgba(255, 255, 255, 0.035); border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.g7-table th:first-child, .g7-table td:first-child { text-align: left; }
+.g7-table th:last-child, .g7-table td:last-child { text-align: right; }
+.g7-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: right; white-space: nowrap; color: #ded9cf; }
+.g7-table tr:last-child td { border-bottom: 0; }
+.g7-row.is-best td { background: rgba(242, 163, 60, 0.07); }
+.g7-date { color: var(--ink) !important; }
+.g7-date b { font-weight: 700; }
+.g7-wd { color: var(--muted-2); font-size: 11px; }
+.g7-gold { color: var(--amber-2) !important; font-weight: 700; }
+.g7-blue { color: #9fb4ff !important; }
+.g7-wxcell { white-space: nowrap; }
+.g7-wx-ico { margin-right: 4px; }
+.g7-wx-txt { font-size: 11px; color: var(--muted); }
+.g7-wx-cloud { display: block; font-size: 9.5px; color: var(--muted-2); margin-top: 1px; }
+.g7-wxna { color: var(--muted-2); }
+.g7-polar { text-align: center !important; color: var(--muted) !important; }
+.g7-scorecell { min-width: 78px; }
+.g7-score {
+  display: inline-grid; place-items: center; min-width: 32px; height: 26px; padding: 0 7px;
+  border-radius: 8px; font-family: var(--font-mono); font-weight: 800; font-size: 13px;
+  background: rgba(255, 255, 255, 0.07); color: var(--ink); vertical-align: middle;
+}
+.g7-score.top { background: var(--green-soft); color: var(--green); }
+.g7-score.good { background: rgba(154, 209, 107, 0.15); color: #a6d977; }
+.g7-score.fair { background: var(--amber-soft); color: var(--amber); }
+.g7-score.poor { background: rgba(239, 107, 90, 0.14); color: var(--red); }
+.g7-score.none { color: var(--muted-2); }
+.g7-slabel {
+  display: inline-block; margin-left: 5px; font-style: normal; font-size: 10.5px;
+  color: var(--muted); vertical-align: middle;
+}
+.g7-best {
+  display: block; font-style: normal; font-size: 9.5px; font-weight: 800;
+  color: var(--amber); margin-top: 3px; letter-spacing: 0.2px;
+}
+.g7-foot { margin-top: 10px; font-size: 11px; color: var(--muted-2); line-height: 1.5; }
+.g7-foot a { color: var(--muted); }
+.g7-foot .g7-dot { margin: 0 5px; opacity: 0.5; }
+
+@media (max-width: 560px) {
+  .g7-card { padding: 12px; }
+  .g7-table { min-width: 700px; }
+  .g7-actions { width: 100%; }
+  .g7-actions .btn { flex: 1 1 auto; justify-content: center; }
+}

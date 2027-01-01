@@ -11,7 +11,7 @@
   var I18N = {
     ko: {
       'brand.sub': 'PHOTO SPOTS · 3D SUN',
-      'nav.map': '지도', 'nav.cities': '도시', 'nav.showroom': '쇼룸', 'nav.learn': '레슨', 'nav.guide': '가이드',
+      'nav.map': '지도', 'nav.cities': '도시', 'nav.showroom': '쇼룸', 'nav.learn': '레슨', 'nav.guide': '가이드', 'nav.calendar': '7일',
       'nav.academy': '강의', 'nav.practice': '연습',
       'hero.h1': '빛을 먼저 보고, 그다음 셔터를 누른다',
       'hero.sub': '13개 출사지의 실제 태양 고도·방위각·그림자를 3D 지도 위에서 계산합니다. 시간을 움직이면 도시의 빛이 함께 움직입니다.',
@@ -39,7 +39,7 @@
       'stat.alt': '태양 고도', 'stat.az': '방위각', 'stat.kelvin': '색온도', 'stat.shadow': '그림자',
       'compass.sun': '태양', 'compass.shadow': '그림자',
       'exif.title': '카메라 세팅 (EXIF)',
-      'act.save': '스팟 저장', 'act.saved': '저장됨', 'act.maps': '지도 앱',
+      'act.save': '스팟 저장', 'act.saved': '저장됨', 'act.savePoint': '내 스팟 저장', 'act.maps': '지도 앱',
       'act.pro': '🔒 PRO 미리보기', 'act.proOn': '✓ PRO 활성',
       'legend.ray': '태양 광선', 'legend.arc': '태양 궤적', 'legend.shadow': '투영 그림자', 'legend.bld': '건물 그림자',
       'layer.bld': '건물 그림자 표시',
@@ -56,6 +56,26 @@
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': '도시별 출사지',
       'cities.lead': '각 도시 페이지에서 그날의 골든아워와 출사지별 EXIF 프리셋을 확인하고, 3D 지도에서 바로 빛을 확인하세요.',
       'cities.open': '지도에서 보기', 'cities.guide': '도시 가이드',
+      'cities.worldTitle': '전 세계 100개 도시 골든아워 시간',
+      'cities.worldLead': '각 도시의 오늘 일출·일몰·골든아워와 7일 캘린더, 월별 표를 정적 페이지로 제공합니다.',
+      'cities.worldBtn': '도시별 골든아워 보기 →',
+      'cal.eyebrow': '7-DAY LIGHT', 'cal.h2': '7일 골든아워 캘린더',
+      'cal.lead': '선택한 위치의 향후 7일 일출·일몰·골든아워·블루아워와 구름을 반영한 빛 점수를 보여 줍니다. 지도에서 다른 지점을 클릭하면 그 위치 기준으로 바뀝니다.',
+      'cal.shareLink': '공유 링크', 'cal.shareCard': '공유 카드 PNG',
+      'cal.linkCopied': '링크가 복사되었습니다', 'cal.cardSaved': '공유 카드를 저장했습니다', 'cal.cardFail': '공유 카드를 만들지 못했습니다',
+      'probe.tip': '지도 지점의 좌표입니다 — 이 위치의 태양 고도·방위각과 골든아워를 계산합니다.',
+      'foot.cities': '도시별 골든아워', 'foot.embed': '임베드 위젯',
+      'night.toggle': '🌙 야간·천체 모드',
+      'night.alt': '달 고도', 'night.az': '달 방위각', 'night.rise': '월출', 'night.set': '월몰',
+      'night.dark': '천문 박명 없는 밤', 'night.nextMoon': '다음 보름달 · 삭',
+      'night.pollution': '광공해 지도에서 이 위치 확인',
+      'night.illum': '조명 {p}%', 'night.none': '없음', 'night.noDark': '천문 박명이 끝나지 않음',
+      'night.vGood': '은하수·별 사진에 좋은 밤입니다. 달이 낮거나 져 있어 하늘이 어둡습니다.',
+      'night.vFair': '별 사진은 가능하지만 달빛이 다소 밝습니다. 달이 진 뒤 시간대를 노리세요.',
+      'night.vPoor': '달빛이 밝거나 천문 박명이 길어 어두운 하늘이 짧습니다.',
+      'night.vPolar': '천문 박명이 끝나지 않아 이 날짜에는 완전한 어둠이 없습니다.',
+      'night.phase.new': '삭 (신월)', 'night.phase.waxCres': '초승달', 'night.phase.firstQ': '상현달', 'night.phase.waxGib': '차오르는 달',
+      'night.phase.full': '보름달 (망)', 'night.phase.wanGib': '기우는 달', 'night.phase.lastQ': '하현달', 'night.phase.wanCres': '그믐달',
       'show.eyebrow': 'COMMUNITY', 'show.h2': '쇼룸 평가 & 이번 주 리더보드',
       'show.lead': '같은 출사지에서 찍은 사진을 1~5점으로 평가해 이번 주 베스트 컷을 뽑습니다. 평가는 브라우저에 저장됩니다.',
       'show.now': '평가할 작품', 'show.board': '리더보드', 'show.boardSub': '내 평가가 반영된 실시간 순위',
@@ -98,7 +118,7 @@
     },
     en: {
       'brand.sub': 'PHOTO SPOTS · 3D SUN',
-      'nav.map': 'Map', 'nav.cities': 'Cities', 'nav.showroom': 'Showroom', 'nav.learn': 'Learn', 'nav.guide': 'Guide',
+      'nav.map': 'Map', 'nav.cities': 'Cities', 'nav.showroom': 'Showroom', 'nav.learn': 'Learn', 'nav.guide': 'Guide', 'nav.calendar': '7-day',
       'nav.academy': 'Academy', 'nav.practice': 'Practice',
       'hero.h1': 'Read the light first. Then press the shutter.',
       'hero.sub': 'Real solar altitude, azimuth and cast shadows for 13 photo spots, computed on a 3D map. Move the clock and the city relights itself.',
@@ -126,7 +146,7 @@
       'stat.alt': 'Altitude', 'stat.az': 'Azimuth', 'stat.kelvin': 'Colour temp', 'stat.shadow': 'Shadow',
       'compass.sun': 'Sun', 'compass.shadow': 'Shadow',
       'exif.title': 'Camera settings (EXIF)',
-      'act.save': 'Save spot', 'act.saved': 'Saved', 'act.maps': 'Open in Maps',
+      'act.save': 'Save spot', 'act.saved': 'Saved', 'act.savePoint': 'Save point', 'act.maps': 'Open in Maps',
       'act.pro': '🔒 PRO preview', 'act.proOn': '✓ PRO on',
       'legend.ray': 'Sun ray', 'legend.arc': 'Sun path', 'legend.shadow': 'Cast shadow', 'legend.bld': 'Building shade',
       'layer.bld': 'Building shadows',
@@ -143,6 +163,26 @@
       'cities.eyebrow': 'DESTINATIONS', 'cities.h2': 'Photo spots by city',
       'cities.lead': "Each city page carries that day's golden hour and per-spot EXIF presets — then check the light directly on the 3D map.",
       'cities.open': 'Open on the map', 'cities.guide': 'City guide',
+      'cities.worldTitle': 'Golden hour times for 100 cities worldwide',
+      'cities.worldLead': 'Each city has its own page with today’s sunrise, sunset and golden hour, a 7-day calendar and a month-by-month table.',
+      'cities.worldBtn': 'Browse city pages →',
+      'cal.eyebrow': '7-DAY LIGHT', 'cal.h2': '7-day golden-hour calendar',
+      'cal.lead': 'Sunrise, sunset, golden hour, blue hour and a cloud-weighted light score for the next 7 days at the selected place. Click another point on the map to move the calendar there.',
+      'cal.shareLink': 'Share link', 'cal.shareCard': 'Share card PNG',
+      'cal.linkCopied': 'Link copied', 'cal.cardSaved': 'Share card saved', 'cal.cardFail': 'Could not create the share card',
+      'probe.tip': 'Coordinates of the point you picked — sun altitude, azimuth and golden hour are computed for this spot.',
+      'foot.cities': 'Golden hour by city', 'foot.embed': 'Embed widget',
+      'night.toggle': '🌙 Night & sky mode',
+      'night.alt': 'Moon altitude', 'night.az': 'Moon azimuth', 'night.rise': 'Moonrise', 'night.set': 'Moonset',
+      'night.dark': 'Astronomical night', 'night.nextMoon': 'Next full · new moon',
+      'night.pollution': 'Check this spot on the light pollution map',
+      'night.illum': '{p}% lit', 'night.none': '—', 'night.noDark': 'never fully dark',
+      'night.vGood': 'A good night for stars: the moon is low or down, so the sky stays dark.',
+      'night.vFair': 'Astro is possible, but moonlight is noticeable — aim for the hours after moonset.',
+      'night.vPoor': 'Bright moonlight or a long twilight leaves little real darkness.',
+      'night.vPolar': 'The sky never reaches astronomical darkness on this date.',
+      'night.phase.new': 'New moon', 'night.phase.waxCres': 'Waxing crescent', 'night.phase.firstQ': 'First quarter', 'night.phase.waxGib': 'Waxing gibbous',
+      'night.phase.full': 'Full moon', 'night.phase.wanGib': 'Waning gibbous', 'night.phase.lastQ': 'Last quarter', 'night.phase.wanCres': 'Waning crescent',
       'show.eyebrow': 'COMMUNITY', 'show.h2': 'Showroom votes & weekly leaderboard',
       'show.lead': 'Rate shots taken at the same spots from 1 to 5 and pick the best frame of the week. Votes stay in your browser.',
       'show.now': 'Now rating', 'show.board': 'Leaderboard', 'show.boardSub': 'Live ranking including your votes',
@@ -194,6 +234,7 @@
     cat: 'all',
     q: '',
     pro: localStorage.getItem('ls.pro') === '1',
+    night: localStorage.getItem('ls.night') === '1',
     probe: null,
     playing: false,
     ready: false,
@@ -254,9 +295,15 @@
   function currentSpot() {
     return spotById(state.spotId) || allSpots()[0];
   }
+  function validTz(tz) {
+    try { new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date()); return !!tz; } catch (e) { return false; }
+  }
   function analysisPoint() {
     if (state.probe) {
-      return { lat: state.probe.lat, lng: state.probe.lng, height: 12, footprint: [18, 18], tz: currentSpot().tz || defaultTz() };
+      return {
+        lat: state.probe.lat, lng: state.probe.lng, height: 12, footprint: [18, 18],
+        tz: state.probe.tz || currentSpot().tz || defaultTz(), name: state.probe.name || ''
+      };
     }
     var s = currentSpot();
     return { lat: s.lat, lng: s.lng, height: s.height || 20, footprint: s.footprint || [30, 30], tz: s.tz || defaultTz() };
@@ -399,7 +446,7 @@
     $('dateLabel').textContent = S.fmtDateLocal(instant, c.point.tz, state.lang) + ' · ' + c.point.tz;
 
     if (state.probe) {
-      $('nowSpot').textContent = T('probe.point');
+      $('nowSpot').textContent = state.probe.name || T('probe.point');
       $('nowCoord').textContent = state.probe.lat.toFixed(4) + ', ' + state.probe.lng.toFixed(4);
     } else {
       $('nowSpot').textContent = spotName(spot);
@@ -451,23 +498,38 @@
       $('goldenWindows').textContent = state.lang === 'en' ? 'polar day / night' : '백야·극야';
     }
 
-    // exif + tip (PRO gating)
+    // exif + tip (PRO gating); a map point shows its own coordinates instead of a spot's EXIF
     var locked = spot.locked && !state.pro;
     var exifRow = $('exifRow');
-    exifRow.classList.toggle('locked', locked);
-    exifRow.innerHTML = (spot.exif || []).map(function (t) { return '<span class="exif-tag">' + escapeHtml(t) + '</span>'; }).join('');
-    $('lockTag').textContent = locked ? T('lock.locked') : T('lock.open');
-    $('tipText').textContent = locked
-      ? (state.lang === 'en' ? 'Turn on PRO preview to see the shooting tip and exact EXIF for this spot.' : 'PRO 미리보기를 켜면 촬영 팁과 정확한 EXIF가 열립니다.')
-      : spotTip(spot);
-    $('mapsBtn').href = spot.mapsUrl || ('https://maps.google.com/?q=' + spot.lat + ',' + spot.lng);
+    if (state.probe) {
+      exifRow.classList.remove('locked');
+      exifRow.innerHTML = '<span class="exif-tag">' + state.probe.lat.toFixed(4) + ', ' + state.probe.lng.toFixed(4) + '</span>' +
+        '<span class="exif-tag">' + escapeHtml(c.point.tz) + '</span>' +
+        (state.probe.name ? '<span class="exif-tag">' + escapeHtml(state.probe.name) + '</span>' : '');
+      $('lockTag').textContent = '';
+      $('tipText').textContent = T('probe.tip');
+      $('mapsBtn').href = 'https://maps.google.com/?q=' + state.probe.lat + ',' + state.probe.lng;
+    } else {
+      exifRow.classList.toggle('locked', locked);
+      exifRow.innerHTML = (spot.exif || []).map(function (t) { return '<span class="exif-tag">' + escapeHtml(t) + '</span>'; }).join('');
+      $('lockTag').textContent = locked ? T('lock.locked') : T('lock.open');
+      $('tipText').textContent = locked
+        ? (state.lang === 'en' ? 'Turn on PRO preview to see the shooting tip and exact EXIF for this spot.' : 'PRO 미리보기를 켜면 촬영 팁과 정확한 EXIF가 열립니다.')
+        : spotTip(spot);
+      $('mapsBtn').href = spot.mapsUrl || ('https://maps.google.com/?q=' + spot.lat + ',' + spot.lng);
+    }
 
-    var saved = localStorage.getItem('ls.save.' + spot.id) === '1';
-    $('saveBtn').className = 'btn' + (saved ? ' btn-primary' : '');
-    $('saveBtn').innerHTML = (saved ? '★ ' : '☆ ') + '<span>' + T(saved ? 'act.saved' : 'act.save') + '</span>';
+    if (state.probe) {
+      $('saveBtn').className = 'btn';
+      $('saveBtn').innerHTML = '☆ <span>' + T('act.savePoint') + '</span>';
+    } else {
+      var saved = localStorage.getItem('ls.save.' + spot.id) === '1';
+      $('saveBtn').className = 'btn' + (saved ? ' btn-primary' : '');
+      $('saveBtn').innerHTML = (saved ? '★ ' : '☆ ') + '<span>' + T(saved ? 'act.saved' : 'act.save') + '</span>';
+    }
 
     // probe card
-    if (state.probe) updateProbeUI(c);
+    if (state.probe && !state.probe.deep) updateProbeUI(c);
 
     // map
     window.LSMap.applyLight(alt, az);
@@ -478,6 +540,8 @@
     });
     window.LSMap.highlight(state.probe ? null : spot.id);
     updateNowLesson();
+    scheduleCalendar();
+    if (state.night) updateNightUI();
   }
 
   function fmtDur(mins) {
@@ -568,41 +632,57 @@
     updateMeta();
   }
 
+  function onDeepProbe() { return !!(state.probe && state.probe.deep); }
+
   function updateMeta() {
     var spot = currentSpot();
+    var deep = onDeepProbe();
     var city = cityById(spot.city);
+    var place = deep ? (state.probe.name || T('probe.point')) : spotName(spot);
     var base = document.querySelector('link[rel="canonical"]');
     var origin = location.origin + location.pathname;
     var params = [];
-    if (state.city === 'saved') params.push('saved=1');
-    else if (state.city !== 'all') params.push('city=' + state.city);
-    if (state.spotId) params.push('spot=' + state.spotId);
+    if (deep) {
+      params.push('lat=' + state.probe.lat.toFixed(4), 'lng=' + state.probe.lng.toFixed(4), 'tz=' + encodeURIComponent(state.probe.tz));
+      if (state.probe.name) params.push('name=' + encodeURIComponent(state.probe.name));
+    } else {
+      if (state.city === 'saved') params.push('saved=1');
+      else if (state.city !== 'all') params.push('city=' + state.city);
+      if (state.spotId) params.push('spot=' + state.spotId);
+    }
     if (state.lang === 'en') params.push('lang=en');
     var url = origin + (params.length ? '?' + params.join('&') : '');
     if (base) base.setAttribute('href', url);
     var og = document.querySelector('meta[property="og:url"]');
     if (og) og.setAttribute('content', url);
     if (state.lang === 'en') {
-      document.title = spotName(spot) + ' golden hour & light — LumenSpot 3D map';
+      document.title = place + ' golden hour & light — LumenSpot 3D map';
       document.documentElement.setAttribute('lang', 'en');
     } else {
-      document.title = spotName(spot) + ' 골든아워 · 3D 빛 지도 — LumenSpot';
+      document.title = place + ' 골든아워 · 3D 빛 지도 — LumenSpot';
       document.documentElement.setAttribute('lang', 'ko');
     }
     var desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute('content', state.lang === 'en'
-        ? spotName(spot) + (city ? ', ' + city.en : '') + ' — live sun altitude, azimuth, golden hour and cast shadow on a 3D map. 13 spots, 8 cities, no API key.'
-        : spotName(spot) + (city ? ' · ' + city.ko : '') + ' — 3D 지도 위에서 태양 고도·방위각·골든아워·그림자를 실시간 계산. 13개 출사지, 8개 도시.');
+        ? place + (!deep && city ? ', ' + city.en : '') + ' — live sun altitude, azimuth, golden hour and cast shadow on a 3D map. 13 spots, 8 cities, 100 city golden-hour pages, no API key.'
+        : place + (!deep && city ? ' · ' + city.ko : '') + ' — 3D 지도 위에서 태양 고도·방위각·골든아워·그림자를 실시간 계산. 13개 출사지, 8개 도시, 전 세계 100개 도시 골든아워 페이지.');
     }
     document.documentElement.setAttribute('data-lang', state.lang);
   }
 
   function syncUrl() {
     var params = new URLSearchParams();
-    if (state.city === 'saved') params.set('saved', '1');
-    else if (state.city !== 'all') params.set('city', state.city);
-    if (state.spotId) params.set('spot', state.spotId);
+    if (onDeepProbe()) {
+      params.set('lat', state.probe.lat.toFixed(4));
+      params.set('lng', state.probe.lng.toFixed(4));
+      params.set('tz', state.probe.tz);
+      if (state.probe.name) params.set('name', state.probe.name);
+    } else {
+      if (state.city === 'saved') params.set('saved', '1');
+      else if (state.city !== 'all') params.set('city', state.city);
+      if (state.spotId) params.set('spot', state.spotId);
+    }
     if (state.lang === 'en') params.set('lang', 'en');
     // Keep the address bar equal to what the share button copies (spot + date + hour),
     // so a reload or a copied URL keeps the moment on screen.
@@ -615,8 +695,15 @@
   /* ---------------- share ---------------- */
   function shareUrl() {
     var p = new URLSearchParams();
-    if (state.city !== 'all' && state.city !== 'saved') p.set('city', state.city);
-    if (state.spotId) p.set('spot', state.spotId);
+    if (onDeepProbe()) {
+      p.set('lat', state.probe.lat.toFixed(4));
+      p.set('lng', state.probe.lng.toFixed(4));
+      p.set('tz', state.probe.tz);
+      if (state.probe.name) p.set('name', state.probe.name);
+    } else {
+      if (state.city !== 'all' && state.city !== 'saved') p.set('city', state.city);
+      if (state.spotId) p.set('spot', state.spotId);
+    }
     if (state.lang === 'en') p.set('lang', 'en');
     p.set('date', state.date);
     p.set('t', S.fmtClock(state.minutes));
@@ -694,23 +781,27 @@
     renderLessons();
     renderStreak();
     renderAcademy();
+    var hubHref = state.lang === 'en' ? 'golden-hour/en/' : 'golden-hour/';
+    var embHref = state.lang === 'en' ? 'embed/?lang=en' : 'embed/';
+    ['worldHubLink', 'footCities'].forEach(function (id) { var el = $(id); if (el) el.setAttribute('href', hubHref); });
+    var fe = $('footEmbed'); if (fe) fe.setAttribute('href', embHref);
     updateLightUI();
     updateMeta();
   }
 
   /* ---------------- map ---------------- */
   function bootMap() {
-    var spot = currentSpot();
+    var point = analysisPoint();
     window.LSMap.init({
-      lat: spot.lat, lng: spot.lng,
-      zoom: 16.1, pitch: 55
+      lat: point.lat, lng: point.lng,
+      zoom: state.probe ? 13.6 : 16.1, pitch: 55
     }).then(function () {
       state.ready = true;
       state.readyAt = Date.now();
       $('mapVeil').classList.add('hidden');
       window.LSMap.setSpots(allSpots(), {
         lang: state.lang,
-        selected: state.spotId,
+        selected: state.probe ? null : state.spotId,
         onSelect: function (id) { selectSpot(id, true); }
       });
       updateLightUI();
@@ -819,7 +910,7 @@
         syncUrl();
         if (state.ready) {
           window.LSMap.setSpots(allSpots(), {
-            lang: state.lang, selected: state.spotId,
+            lang: state.lang, selected: state.probe ? null : state.spotId,
             onSelect: function (id) { selectSpot(id, true); }
           });
         }
@@ -834,6 +925,7 @@
 
     // save
     $('saveBtn').addEventListener('click', function () {
+      if (state.probe) { addProbeAsSpot(); return; }
       var spot = currentSpot();
       var k = 'ls.save.' + spot.id;
       localStorage.setItem(k, localStorage.getItem(k) === '1' ? '0' : '1');
@@ -843,6 +935,41 @@
 
     // share link (spot + date + light hour)
     if ($('shareBtn')) $('shareBtn').addEventListener('click', onShare);
+
+    // night / sky mode
+    var nightBtn = $('nightToggle');
+    if (nightBtn) nightBtn.addEventListener('click', function () {
+      state.night = !state.night;
+      localStorage.setItem('ls.night', state.night ? '1' : '0');
+      $('nightBox').hidden = !state.night;
+      nightBtn.classList.toggle('active', state.night);
+      nightBtn.setAttribute('aria-checked', state.night ? 'true' : 'false');
+      if (state.night) updateNightUI();
+    });
+
+    // 7-day calendar share link + share card
+    var calLinkBtn = $('calShareLink');
+    if (calLinkBtn) calLinkBtn.addEventListener('click', function () {
+      var url = shareUrl();
+      window.LSGolden7.copyText(url).then(function (ok) { toast(T(ok ? 'cal.linkCopied' : 'share.copied')); });
+    });
+    var calCardBtn = $('calShareCard');
+    if (calCardBtn) calCardBtn.addEventListener('click', function () {
+      var G = window.LSGolden7;
+      var cs = calCache.state;
+      if (!G || !cs) return;
+      try {
+        var isProbe = !!state.probe;
+        var cv = G.makeShareCard({
+          title: calPlaceName() + (isProbe ? '' : (cityById(currentSpot().city) ? ' · ' + cityName(cityById(currentSpot().city)) : '')),
+          subtitle: G.fmtRange(state.date, 7, state.lang),
+          days: cs.days, scored: cs.scored, bestIdx: cs.bestIdx, lang: state.lang,
+          footer: G.str(state.lang, cs.weatherOn ? 'noteWeather' : 'noteAstro')
+        });
+        var fname = 'lumenspot-' + (isProbe ? 'point' : (currentSpot().id || 'spot')) + '-' + state.date + '.png';
+        G.downloadCanvas(cv, fname).then(function () { toast(T('cal.cardSaved')); }, function () { toast(T('cal.cardFail')); });
+      } catch (e) { toast(T('cal.cardFail')); }
+    });
 
     // mobile section menu
     var menuBtn = $('menuBtn'), topnav = document.querySelector('.topnav');
@@ -986,7 +1113,7 @@
       user: true,
       lat: Number(state.probe.lat.toFixed(6)),
       lng: Number(state.probe.lng.toFixed(6)),
-      tz: currentSpot().tz || defaultTz(),
+      tz: state.probe.tz || currentSpot().tz || defaultTz(),
       addrKo: '지도에서 추가한 지점', addrEn: 'Point added from the map',
       exif: ['—'],
       tipKo: '지도에서 직접 추가한 출사지입니다. 아래 시간 슬라이더로 빛을 확인하세요.',
@@ -1416,6 +1543,187 @@
     document.body.classList.remove('modal-open');
   }
 
+  /* ---------------- 7-day golden-hour calendar ---------------- */
+  var calCache = { key: '', rendered: false, state: null, timer: null };
+
+  function calPlaceName() {
+    if (state.probe) return state.probe.name || (state.probe.lat.toFixed(2) + ', ' + state.probe.lng.toFixed(2));
+    return spotName(currentSpot());
+  }
+  function calendarKey() {
+    var p = analysisPoint();
+    return [p.lat.toFixed(4), p.lng.toFixed(4), p.tz || defaultTz(), state.date, state.lang].join('|');
+  }
+  function scheduleCalendar() {
+    if (!window.LSGolden7 || !$('calBody')) return;
+    var key = calendarKey();
+    if (calCache.rendered && key === calCache.key) return;
+    clearTimeout(calCache.timer);
+    calCache.timer = setTimeout(renderCalendar, 60);
+  }
+  function renderCalendar() {
+    var G = window.LSGolden7;
+    if (!G || !$('calBody')) return;
+    var p = analysisPoint();
+    var tz = p.tz || defaultTz();
+    var key = calendarKey();
+    var days = G.computeDays(p.lat, p.lng, tz, state.date, 7);
+    var res = G.scoreDays(days, null);
+    calCache.key = key; calCache.rendered = true;
+    calCache.state = { days: days, scored: res.scored, bestIdx: res.bestIdx, weatherOn: false };
+    $('calHead').innerHTML = G.headHtml(state.lang);
+    $('calBody').innerHTML = G.rowsHtml(days, res.scored, state.lang, res.bestIdx);
+    $('calPlace').textContent = calPlaceName();
+    $('calRange').textContent = G.fmtRange(state.date, 7, state.lang) + ' · ' + tz;
+    $('calNote').textContent = G.str(state.lang, 'noteLoading');
+    G.fetchWeatherDays(p.lat, p.lng, tz, days).then(function (wxMap) {
+      if (calCache.key !== key) return;
+      var hit = days.some(function (d) { return wxMap[d.date]; });
+      if (!hit) throw new Error('no weather for these dates');
+      var r = G.scoreDays(days, wxMap);
+      calCache.state.scored = r.scored; calCache.state.bestIdx = r.bestIdx; calCache.state.weatherOn = true;
+      $('calBody').innerHTML = G.rowsHtml(days, r.scored, state.lang, r.bestIdx);
+      $('calNote').textContent = G.str(state.lang, 'noteWeather');
+    }).catch(function () {
+      if (calCache.key !== key) return;
+      $('calNote').textContent = G.str(state.lang, 'noteAstro');
+    });
+  }
+
+  /* ---------------- night / moon ---------------- */
+  var moonCache = { key: '', val: null };
+
+  function moonTimesLocal(lat, lng, tz, dateStr) {
+    var key = lat.toFixed(3) + ',' + lng.toFixed(3) + ',' + tz + ',' + dateStr;
+    if (moonCache.key === key) return moonCache.val;
+    var SC = window.SunCalc;
+    var RAD = Math.PI / 180;
+    var hc = 0.133 * RAD;
+    var t0 = S.zonedToUtc(dateStr, 0, tz).getTime();
+    var prevT = t0;
+    var prevAlt = SC.getMoonPosition(new Date(t0), lat, lng).altitude - hc;
+    var rise = null, set = null;
+    for (var h = 1; h <= 24; h++) {
+      var tm = t0 + h * 3600000;
+      var alt = SC.getMoonPosition(new Date(tm), lat, lng).altitude - hc;
+      if (rise == null && prevAlt <= 0 && alt > 0) rise = prevT + (tm - prevT) * (-prevAlt) / ((alt - prevAlt) || 1);
+      if (set == null && prevAlt >= 0 && alt < 0) set = prevT + (tm - prevT) * prevAlt / ((prevAlt - alt) || 1);
+      prevT = tm; prevAlt = alt;
+    }
+    function toMin(ms) { return ms == null ? null : S.minutesInTz(new Date(ms), tz); }
+    var out = { rise: toMin(rise), set: toMin(set) };
+    moonCache = { key: key, val: out };
+    return out;
+  }
+
+  function moonPhaseKey(phase) {
+    var x = ((phase % 1) + 1) % 1;
+    var idx = Math.floor(x * 8 + 0.5) % 8;
+    return ['new', 'waxCres', 'firstQ', 'waxGib', 'full', 'wanGib', 'lastQ', 'wanCres'][idx];
+  }
+
+  function moonGlyphSvg(f, phase) {
+    var r = 16, cx = 20, cy = 20;
+    f = Math.max(0, Math.min(1, f || 0));
+    var out = '<svg viewBox="0 0 40 40" width="42" height="42" aria-hidden="true">' +
+      '<circle cx="20" cy="20" r="' + r + '" fill="#151b2c" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>';
+    if (f > 0.995) {
+      out += '<circle cx="20" cy="20" r="' + r + '" fill="#ffcf87"/>';
+    } else if (f > 0.005) {
+      var waxing = phase <= 0.5;
+      var rx = Math.abs(2 * f - 1) * r;
+      var limbSweep = waxing ? 1 : 0;
+      var termSweep = (f >= 0.5) ? (waxing ? 1 : 0) : (waxing ? 0 : 1);
+      var d = 'M' + cx + ' ' + (cy - r) +
+        ' A ' + r + ' ' + r + ' 0 0 ' + limbSweep + ' ' + cx + ' ' + (cy + r) +
+        ' A ' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + termSweep + ' ' + cx + ' ' + (cy - r) + ' Z';
+      out += '<path d="' + d + '" fill="#ffcf87"/>';
+    }
+    out += '</svg>';
+    return out;
+  }
+
+  function nextMoonPhases(lat, lng, tz, dateStr) {
+    var SC = window.SunCalc;
+    var full = null, fresh = null;
+    for (var i = 0; i <= 45; i++) {
+      var ds = S.addDays(dateStr, i);
+      var mi = SC.getMoonIllumination(S.zonedToUtc(ds, 720, tz));
+      var df = Math.abs(mi.phase - 0.5);
+      if (!full || df < full.d) full = { d: df, date: ds };
+      var dn = Math.min(mi.phase, 1 - mi.phase);
+      if (!fresh || dn < fresh.d) fresh = { d: dn, date: ds };
+    }
+    return { full: full.date, fresh: fresh.date };
+  }
+
+  function fmtMoonDate(ds, tz) {
+    var inst = S.zonedToUtc(ds, 720, tz);
+    try {
+      return new Intl.DateTimeFormat(state.lang === 'en' ? 'en-GB' : 'ko-KR', { timeZone: tz, month: 'short', day: 'numeric' }).format(inst);
+    } catch (e) { return ds.slice(5); }
+  }
+
+  function darkWindowFor(p, tz, dateStr) {
+    var w = S.windows(p.lat, p.lng, dateStr, tz);
+    if (w.polar) return { none: true };
+    var night = w.times.night;
+    var tw = S.windows(p.lat, p.lng, S.addDays(dateStr, 1), tz);
+    var morning = tw.polar ? null : tw.times.nightEnd;
+    if (night == null || morning == null) return { none: true };
+    var dur = (1440 - night) + morning;
+    if (!(dur > 0) || dur > 1440) return { none: true };
+    return { none: false, start: night, end: morning, dur: dur };
+  }
+
+  function updateNightUI() {
+    if (!$('nightBox') || !window.SunCalc) return;
+    var p = analysisPoint();
+    var tz = p.tz || defaultTz();
+    var SC = window.SunCalc;
+    var inst = S.zonedToUtc(state.date, state.minutes, tz);
+    var mp = SC.getMoonPosition(inst, p.lat, p.lng);
+    var mi = SC.getMoonIllumination(inst);
+    var alt = mp.altitude * 180 / Math.PI;
+    var az = ((mp.azimuth * 180 / Math.PI) + 180 + 360) % 360;
+    var glyph = $('moonGlyph');
+    if (glyph) glyph.innerHTML = moonGlyphSvg(mi.fraction, mi.phase);
+    $('moonPhaseName').textContent = T('night.phase.' + moonPhaseKey(mi.phase));
+    $('moonIllum').textContent = T('night.illum').replace('{p}', Math.round(mi.fraction * 100));
+    $('moonAlt').textContent = (alt >= 0 ? '+' : '') + alt.toFixed(1) + '°';
+    $('moonAz').textContent = Math.round(az) + '°\u00A0' + S.compassLabel(az, state.lang);
+    var mt = moonTimesLocal(p.lat, p.lng, tz, state.date);
+    $('moonRise').textContent = mt.rise == null ? '—' : S.fmtClock(mt.rise);
+    $('moonSet').textContent = mt.set == null ? '—' : S.fmtClock(mt.set);
+
+    var dw = darkWindowFor(p, tz, state.date);
+    var verdict = $('nightVerdict');
+    if (dw.none) {
+      $('nightDark').textContent = T('night.noDark');
+      verdict.textContent = T('night.vPolar');
+      verdict.className = 'night-verdict poor';
+    } else {
+      $('nightDark').textContent = S.fmtClock(dw.start) + ' – ' + S.fmtClock(dw.end) + ' (' + fmtDur(dw.dur) + ')';
+      var up = 0;
+      for (var i = 1; i <= 3; i++) {
+        var m = dw.start + dw.dur * (i / 4);
+        var mInst = S.zonedToUtc(state.date, m, tz);
+        var malt = SC.getMoonPosition(mInst, p.lat, p.lng).altitude * 180 / Math.PI;
+        if (malt > 0) up++;
+      }
+      var brightness = (up / 3) * mi.fraction;
+      var lvl = 'good', key = 'night.vGood';
+      if (dw.dur < 90 || brightness >= 0.6) { lvl = 'poor'; key = 'night.vPoor'; }
+      else if (brightness >= 0.25 || dw.dur < 180) { lvl = 'fair'; key = 'night.vFair'; }
+      verdict.textContent = T(key);
+      verdict.className = 'night-verdict ' + lvl;
+    }
+    var np = nextMoonPhases(p.lat, p.lng, tz, state.date);
+    $('nightNextMoon').textContent = fmtMoonDate(np.full, tz) + ' · ' + fmtMoonDate(np.fresh, tz);
+    var link = $('lightPollutionLink');
+    if (link) link.href = 'https://www.lightpollutionmap.info/#zoom=9.00&lat=' + p.lat.toFixed(4) + '&lon=' + p.lng.toFixed(4);
+  }
+
   /* ---------------- boot ---------------- */
   function parseUrl() {
     var q = new URLSearchParams(location.search);
@@ -1427,8 +1735,21 @@
       var first = D.spots.filter(function (s) { return s.city === state.city; })[0];
       if (first && !q.get('spot')) state.spotId = first.id;
     }
-    var s = spotById(state.spotId);
     var linkFixed = false;
+    // ?lat=&lng=&tz=&name= — a place outside the curated spots (opened from a golden-hour city page)
+    if (q.get('lat') != null && q.get('lng') != null) {
+      var latN = parseFloat(q.get('lat')), lngN = parseFloat(q.get('lng'));
+      if (isFinite(latN) && isFinite(lngN) && Math.abs(latN) <= 90 && Math.abs(lngN) <= 180) {
+        var ptz = q.get('tz') || defaultTz();
+        if (!validTz(ptz)) { ptz = defaultTz(); linkFixed = true; }
+        state.probe = { lat: latN, lng: lngN, tz: ptz, name: String(q.get('name') || '').slice(0, 80), deep: true };
+        state.city = 'all';
+        state.spotId = D.spots[0].id;
+      } else {
+        linkFixed = true;
+      }
+    }
+    var s = spotById(state.spotId);
     // A link can name a city filter and a spot from another city (?city=seoul&spot=towerbridge).
     // Let the spot win so the list and the light panel show the same place.
     if (s && !s.user && state.city !== 'all' && state.city !== 'saved' && s.city && s.city !== state.city) {
@@ -1440,7 +1761,10 @@
       state.dateMode = 'fixed';
     } else {
       if (q.get('date')) linkFixed = true; // not a real day (2026-02-31, 2026-13-40): use the spot's today
-      if (s && s.tz) {
+      if (state.probe && state.probe.deep) {
+        var tdp = S.todayInTz(state.probe.tz);
+        if (tdp) state.date = tdp;
+      } else if (s && s.tz) {
         // "today" is the spot's own calendar day, not the visitor's
         var td = S.todayInTz(s.tz);
         if (td) state.date = td;
@@ -1453,9 +1777,10 @@
         state.lightMode = null;
       }
     }
-    if (state.lightMode && s) {
-      // default to the spot's evening golden hour
-      var t = S.jumpTargets(s.lat, s.lng, state.date, s.tz || 'Asia/Seoul');
+    if (state.lightMode) {
+      // default to the place's own evening golden hour
+      var pp = analysisPoint();
+      var t = S.jumpTargets(pp.lat, pp.lng, state.date, pp.tz || 'Asia/Seoul');
       state.minutes = Math.max(300, Math.min(1320, t.pm));
     }
     if (linkFixed) syncUrl(); // keep the address bar equal to the state we actually opened
@@ -1471,6 +1796,13 @@
     // keep the hero honest about today's date
     $('datePicker').value = state.date;
     $('timeSlider').value = state.minutes;
+    if (state.night) {
+      if ($('nightBox')) $('nightBox').hidden = false;
+      if ($('nightToggle')) {
+        $('nightToggle').classList.add('active');
+        $('nightToggle').setAttribute('aria-checked', 'true');
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -12,6 +12,8 @@ import html
 import pathlib
 import datetime
 
+import build_world
+
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://roqukftas.github.io/lumenspot"
 DATA = json.loads((ROOT / "data/spots.json").read_text(encoding="utf-8"))
@@ -69,7 +71,7 @@ CITY_HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{base}/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}/preview.png">
-<link rel="stylesheet" href="../css/styles.css?v=17">
+<link rel="stylesheet" href="../css/styles.css?v=18">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -117,6 +119,14 @@ CITY_BODY = """
     <h3><span data-lang="ko">3D 지도에서 빛 확인하기</span><span data-lang="en">Check the light on the 3D map</span></h3>
     <p class="sub"><span data-lang="ko">아래 버튼을 누르면 {name} 출사지가 선택된 3D 지도로 이동합니다. 시간 슬라이더로 태양 광선과 그림자를 바로 확인하세요.</span><span data-lang="en">Jump straight into the 3D map with {name_en} selected, then move the time slider to watch the sun ray and cast shadows.</span></p>
     <a class="btn btn-primary" href="../?city={slug}#map"><span data-lang="ko">3D 지도에서 {name} 열기</span><span data-lang="en">Open {name_en} on the 3D map</span></a>
+  </div>
+
+  <div class="card" style="margin-top:26px;">
+    <h3><span data-lang="ko">{name} 골든아워 시간 자세히 보기</span><span data-lang="en">{name_en} golden hour times in detail</span></h3>
+    <p class="sub"><span data-lang="ko">오늘과 앞으로 7일의 일출·일몰·골든아워·블루아워, 빛 점수와 월별 일출·일몰 표를 도시 페이지로 정리했습니다.</span><span data-lang="en">Today and the next 7 days of sunrise, sunset, golden and blue hour, a light score and a month-by-month table on the city's golden-hour page.</span></p>
+    <a class="btn btn-primary" href="../golden-hour/{slug}/ko/">한국어</a>
+    <a class="btn" href="../golden-hour/{slug}/en/">English</a>
+    <a class="btn" href="../golden-hour/{slug}/ja/">日本語</a>
   </div>
 
   <h2 style="margin-top:36px; font-size:18px;"><span data-lang="ko">다른 도시</span><span data-lang="en">Other cities</span></h2>
@@ -323,20 +333,34 @@ def build_city(slug):
 
 
 # ---------------------------------------------------------------- sitemap
-def build_sitemap():
+def _sitemap_entry(u, pri, freq, today, alternates=None):
+    out = (
+        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{today}</lastmod>\n"
+        f"    <changefreq>{freq}</changefreq>\n    <priority>{pri}</priority>\n"
+    )
+    if alternates:
+        group = alternates
+        for lang, href in zip(build_world.LANGS, group):
+            out += f'    <xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>\n'
+        out += f'    <xhtml:link rel="alternate" hreflang="x-default" href="{group[0]}"/>\n'
+    out += "  </url>"
+    return out
+
+
+def build_sitemap(world_records):
     today = datetime.date.today().isoformat()
-    urls = [f"{BASE}/"]
-    urls += [f"{BASE}/cities/{c['slug']}.html" for c in CITIES]
-    items = []
-    for u in urls:
-        pri = "1.0" if u == f"{BASE}/" else "0.8"
-        items.append(
-            f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{today}</lastmod>\n"
-            f"    <changefreq>weekly</changefreq>\n    <priority>{pri}</priority>\n  </url>"
-        )
+    items = [_sitemap_entry(f"{BASE}/", "1.0", "weekly", today)]
+    items += [_sitemap_entry(f"{BASE}/cities/{c['slug']}.html", "0.8", "weekly", today) for c in CITIES]
+    for rec in world_records:
+        if rec.get("single"):
+            items.append(_sitemap_entry(rec["group"][0], rec["priority"], rec["changefreq"], today))
+        else:
+            for u in rec["group"]:
+                items.append(_sitemap_entry(u, rec["priority"], rec["changefreq"], today, alternates=rec["group"]))
+    items.append(_sitemap_entry(f"{BASE}/embed/", "0.5", "monthly", today))
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + "\n".join(items)
         + "\n</urlset>\n"
     )
@@ -348,8 +372,11 @@ def main():
     build_bundle()
     for c in CITIES:
         build_city(c["slug"])
-    build_sitemap()
-    print(f"built {len(CITIES)} city pages, bundle, sitemap, robots")
+    world_records = build_world.build_all()
+    build_sitemap(world_records)
+    write(".nojekyll", "")
+    n_world = len(build_world.CITIES) * len(build_world.LANGS)
+    print(f"built {len(CITIES)} city pages, {n_world} golden-hour pages + 3 hubs, bundle, embed data, sitemap ({n_world + len(CITIES) + 5} urls), robots")
 
 
 if __name__ == "__main__":

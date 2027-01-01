@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>골든아워 임베드 위젯 — 블로그에 붙이는 일출·일몰 위젯 — LumenSpot</title>
+<meta name="description" content="무료 골든아워 위젯을 블로그나 사이트에 복사해 붙이세요. 도시별 오늘의 일출·일몰·골든아워·블루아워와 다음 골든아워 카운트다운을 가벼운 iframe 하나로 보여 줍니다. 가입·API 키 불필요.">
+<link rel="canonical" href="https://roqukftas.github.io/lumenspot/embed/">
+<link rel="alternate" hreflang="ko" href="https://roqukftas.github.io/lumenspot/embed/">
+<link rel="alternate" hreflang="en" href="https://roqukftas.github.io/lumenspot/embed/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://roqukftas.github.io/lumenspot/embed/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://roqukftas.github.io/lumenspot/embed/">
+<meta name="theme-color" content="#0d0e12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LumenSpot">
+<meta property="og:title" content="골든아워 임베드 위젯 — LumenSpot">
+<meta property="og:description" content="도시별 오늘의 일출·일몰·골든아워·블루아워를 보여 주는 무료 iframe 위젯. 복사해서 붙이면 끝.">
+<meta property="og:url" content="https://roqukftas.github.io/lumenspot/embed/">
+<meta property="og:image" content="https://roqukftas.github.io/lumenspot/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://roqukftas.github.io/lumenspot/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2a33c'/%3E%3Ccircle cx='16' cy='14' r='5' fill='%23110d08'/%3E%3Cpath d='M4 26h24' stroke='%23110d08' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/styles.css?v=18">
+<link rel="stylesheet" href="../css/golden7.css?v=1">
+<link rel="stylesheet" href="../css/guide.css?v=1">
+</head>
+<body class="gh-page">
+<header class="topbar">
+  <a class="brand" href="../" id="brandHome">
+    <span class="brand-mark">LS</span>
+    <span><span class="brand-title">LumenSpot</span><span class="brand-sub">PHOTO SPOTS · 3D SUN</span></span>
+  </a>
+  <nav class="gh-toplinks" aria-label="site">
+    <a href="../golden-hour/" id="navHub">도시별 골든아워</a>
+    <a href="../" id="navApp">3D 지도</a>
+  </nav>
+  <div class="topbar-right">
+    <nav class="lang-toggle" aria-label="language">
+      <a href="?lang=ko" data-emb-lang="ko" class="active">KO</a>
+      <a href="?lang=en" data-emb-lang="en">EN</a>
+      <a href="?lang=ja" data-emb-lang="ja">JA</a>
+    </nav>
+  </div>
+</header>
+
+<main class="section gh-main">
+  <p class="eyebrow" id="eyebrow">EMBED WIDGET</p>
+  <h1 id="h1">골든아워 위젯을 블로그에 붙이기</h1>
+  <p class="lead gh-lead" id="lead">도시를 고르고 아래 코드를 복사해 블로그나 사이트의 HTML에 붙여 넣으면, 오늘의 일출·일몰·골든아워·블루아워와 다음 골든아워 카운트다운이 표시됩니다. 가입도 API 키도 필요 없습니다.</p>
+
+  <div class="gh-cta-row">
+    <a class="btn btn-primary" href="../golden-hour/" id="ctaHub">도시별 골든아워 페이지 →</a>
+    <a class="btn" href="../" id="ctaApp">3D 지도 열기</a>
+  </div>
+
+  <div class="emb-gen-grid">
+    <section class="card">
+      <h3 id="formTitle">위젯 설정</h3>
+      <p class="sub" id="formSub">도시와 크기, 언어를 고르면 아래 코드가 바로 바뀝니다.</p>
+      <div class="emb-form">
+        <label for="embCity"><span id="lblCity">도시</span>
+          <select id="embCity"></select>
+        </label>
+        <div class="row2">
+          <label for="embSize"><span id="lblSize">크기</span>
+            <select id="embSize">
+              <option value="340x190">340 × 190</option>
+              <option value="460x200">460 × 200</option>
+              <option value="300x170">300 × 170</option>
+            </select>
+          </label>
+          <label for="embLang"><span id="lblLang">위젯 언어</span>
+            <select id="embLang">
+              <option value="ko">한국어</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 id="prevTitle">미리보기</h3>
+      <p class="sub" id="prevSub">실제로 페이지에 붙는 모습 그대로입니다.</p>
+      <div class="emb-preview-box">
+        <iframe id="embPreview" title="LumenSpot golden hour widget preview" loading="lazy" width="340" height="190" style="border:0;border-radius:16px;max-width:100%;"></iframe>
+        <span class="emb-preview-cap mono" id="prevCap">340 × 190 · ko</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px;">
+    <h3 id="codeTitle">복사할 HTML 코드</h3>
+    <p class="sub" id="codeSub">블로그 편집기의 HTML 모드에 그대로 붙여 넣으세요.</p>
+    <div class="emb-code-wrap">
+      <textarea class="emb-code" id="embCode" readonly spellcheck="false" aria-label="embed code"></textarea>
+      <div class="g7-actions">
+        <button class="btn btn-primary" type="button" id="embCopy">📋 <span id="copyLabel">코드 복사</span></button>
+        <button class="btn" type="button" id="embOpen" onclick="window.open(document.getElementById('embPreview').src, '_blank')">↗ <span id="openLabel">위젯만 열어 보기</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-faq-wrap">
+    <h2 id="tipsTitle">붙이는 방법</h2>
+    <ul class="emb-steps" id="tipsList"></ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <div style="color:var(--ink); font-weight:700; margin-bottom:4px;">LumenSpot</div>
+    <div id="footMade">3D 골든아워 지도 · 실제 태양 위치 기반 빛·그림자 계산</div>
+    <div style="margin-top:8px;">
+      <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> ·
+      <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc (BSD-2)</a>
+    </div>
+  </div>
+  <div class="links">
+    <a href="../" id="footApp">3D 지도</a>
+    <a href="../golden-hour/" id="footHub">도시별 골든아워</a>
+    <a href="../sitemap.xml">sitemap</a>
+  </div>
+</footer>
+
+<div class="toast" id="embToast" role="status"></div>
+
+<script src="../js/world-cities-data.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var BASE = 'https://roqukftas.github.io/lumenspot';
+  var $ = function (id) { return document.getElementById(id); };
+  var CITIES = (window.LSCITIES && window.LSCITIES.cities) || [];
+
+  var REGION_LABEL = {
+    korea: { ko: '한국', en: 'Korea', ja: '韓国' },
+    japan: { ko: '일본', en: 'Japan', ja: '日本' },
+    asia: { ko: '아시아', en: 'Asia', ja: 'アジア' },
+    'middle-east': { ko: '중동', en: 'Middle East', ja: '中東' },
+    europe: { ko: '유럽', en: 'Europe', ja: 'ヨーロッパ' },
+    'north-america': { ko: '북아메리카', en: 'North America', ja: '北アメリカ' },
+    'south-america': { ko: '남아메리카', en: 'South America', ja: '南アメリカ' },
+    oceania: { ko: '오세아니아', en: 'Oceania', ja: 'オセアニア' },
+    africa: { ko: '아프리카', en: 'Africa', ja: 'アフリカ' }
+  };
+  var REGION_ORDER = ['korea', 'japan', 'asia', 'middle-east', 'europe', 'north-america', 'south-america', 'oceania', 'africa'];
+
+  var T = {
+    ko: {
+      title: '골든아워 임베드 위젯 — 블로그에 붙이는 일출·일몰 위젯 — LumenSpot',
+      desc: '무료 골든아워 위젯을 블로그나 사이트에 복사해 붙이세요. 도시별 오늘의 일출·일몰·골든아워·블루아워와 다음 골든아워 카운트다운을 가벼운 iframe 하나로 보여 줍니다. 가입·API 키 불필요.',
+      navHub: '도시별 골든아워', navApp: '3D 지도',
+      h1: '골든아워 위젯을 블로그에 붙이기',
+      lead: '도시를 고르고 아래 코드를 복사해 블로그나 사이트의 HTML에 붙여 넣으면, 오늘의 일출·일몰·골든아워·블루아워와 다음 골든아워 카운트다운이 표시됩니다. 가입도 API 키도 필요 없습니다.',
+      ctaHub: '도시별 골든아워 페이지 →', ctaApp: '3D 지도 열기',
+      formTitle: '위젯 설정', formSub: '도시와 크기, 언어를 고르면 아래 코드가 바로 바뀝니다.',
+      lblCity: '도시', lblSize: '크기', lblLang: '위젯 언어',
+      prevTitle: '미리보기', prevSub: '실제로 페이지에 붙는 모습 그대로입니다.',
+      codeTitle: '복사할 HTML 코드', codeSub: '블로그 편집기의 HTML 모드에 그대로 붙여 넣으세요.',
+      copyLabel: '코드 복사', openLabel: '위젯만 열어 보기', copied: 'HTML 코드가 복사되었습니다', copyFail: '복사하지 못했습니다. 코드를 직접 선택해 복사하세요.',
+      tipsTitle: '붙이는 방법',
+      tips: [
+        '티스토리·워드프레스·Blogger 편집기에서 <code>HTML</code> 모드로 바꾼 뒤 위 코드를 붙여 넣습니다.',
+        '도시를 바꾸고 싶으면 코드 안의 <code>city=seoul</code> 부분만 다른 도시 슬러그로 바꾸면 됩니다.',
+        '위젯은 열릴 때마다 오늘 날짜와 현지 시간으로 자동 계산되며, 서버·쿠키·추적은 없습니다.',
+        '속도가 중요한 페이지에는 그대로 두면 지연 로딩(<code>loading="lazy"</code>)이 적용됩니다.'
+      ],
+      footMade: '3D 골든아워 지도 · 실제 태양 위치 기반 빛·그림자 계산',
+      footApp: '3D 지도', footHub: '도시별 골든아워', eyebrow: 'EMBED WIDGET',
+      labelCity: function (c, lang) { return (lang === 'ko' ? c.ko : lang === 'ja' ? c.ja : c.en) + ' · ' + (lang === 'ko' ? c.countryKo : lang === 'ja' ? c.countryJa : c.countryEn); },
+      iframeTitle: function (c, lang) { return 'LumenSpot golden hour — ' + (lang === 'ko' ? c.ko : lang === 'ja' ? c.ja : c.en); }
+    },
+    en: {
+      title: 'Golden hour embed widget — free sunrise & sunset widget for your blog — LumenSpot',
+      desc: 'Paste this free golden-hour widget into any blog or website. One lightweight iframe shows today’s sunrise, sunset, golden hour, blue hour and a countdown to the next golden hour for 100 cities. No signup, no API key.',
+      navHub: 'Golden hour by city', navApp: '3D map',
+      h1: 'Embed the golden-hour widget on your blog',
+      lead: 'Pick a city, copy the code below and paste it into the HTML of your blog or site. It shows today’s sunrise, sunset, golden hour, blue hour and a countdown to the next golden hour. No signup, no API key.',
+      ctaHub: 'Golden hour city pages →', ctaApp: 'Open the 3D map',
+      formTitle: 'Widget settings', formSub: 'Choose a city, size and language and the code below updates instantly.',
+      lblCity: 'City', lblSize: 'Size', lblLang: 'Widget language',
+      prevTitle: 'Preview', prevSub: 'Exactly how it will look on your page.',
+      codeTitle: 'HTML to copy', codeSub: 'Paste it as-is in the HTML mode of your blog editor.',
+      copyLabel: 'Copy code', openLabel: 'Open the widget alone', copied: 'HTML copied', copyFail: 'Could not copy — select the code and copy it manually.',
+      tipsTitle: 'How to add it',
+      tips: [
+        'Switch your Tistory / WordPress / Blogger editor to <code>HTML</code> mode and paste the code above.',
+        'To switch city, change only the <code>city=seoul</code> part of the code to another city slug.',
+        'The widget calculates today’s date and local time every time it loads; there are no cookies, no tracking and no server of ours.',
+        'It loads lazily (<code>loading="lazy"</code>) so it does not slow down the rest of the page.'
+      ],
+      footMade: '3D golden-hour map · light and shadow from the real sun',
+      footApp: '3D map', footHub: 'Golden hour by city', eyebrow: 'EMBED WIDGET',
+      labelCity: function (c, lang) { return c.en + ' · ' + (lang === 'ko' ? c.countryKo : lang === 'ja' ? c.countryJa : c.countryEn); },
+      iframeTitle: function (c, lang) { return 'LumenSpot golden hour — ' + (lang === 'en' ? c.en : c.ko); }
+    },
+    ja: {
+      title: 'ゴールデンアワー埋め込みウィジェット — ブログに貼る日の出・日の入りウィジェット — LumenSpot',
+      desc: '無料のゴールデンアワーウィジェットをブログやサイトに貼り付けましょう。都市ごとの今日の日の出・日の入り・ゴールデンアワー・ブルーアワーと次のゴールデンアワーまでのカウントダウンを軽量なiframe1つで表示します。会員登録・APIキー不要。',
+      navHub: '都市別ゴールデンアワー', navApp: '3Dマップ',
+      h1: 'ゴールデンアワーウィジェットをブログに貼る',
+      lead: '都市を選び、下のコードをコピーしてブログやサイトのHTMLに貼り付けると、今日の日の出・日の入り・ゴールデンアワー・ブルーアワーと次のゴールデンアワーまでのカウントダウンが表示されます。会員登録もAPIキーも不要です。',
+      ctaHub: '都市別ゴールデンアワーページ →', ctaApp: '3Dマップを開く',
+      formTitle: 'ウィジェット設定', formSub: '都市・サイズ・言語を選ぶと下のコードが変わります。',
+      lblCity: '都市', lblSize: 'サイズ', lblLang: 'ウィジェットの言語',
+      prevTitle: 'プレビュー', prevSub: 'ページに貼ったときの見た目です。',
+      codeTitle: 'コピーするHTMLコード', codeSub: 'ブログ編集のHTMLモードにそのまま貼り付けてください。',
+      copyLabel: 'コードをコピー', openLabel: 'ウィジェットだけ開く', copied: 'HTMLコードをコピーしました', copyFail: 'コピーできませんでした。コードを選択して手動でコピーしてください。',
+      tipsTitle: '貼り付け方',
+      tips: [
+        'Tistory・WordPress・Blogger などのエディターを <code>HTML</code> モードに切り替えて、上のコードを貼り付けます。',
+        '都市を変えたいときは、コード内の <code>city=seoul</code> を別の都市スラッグに変えるだけです。',
+        'ウィジェットは読み込むたびに今日の日付と現地時刻で自動計算します。クッキー・追跡・自前サーバーはありません。',
+        'ページの速度を保つため、遅延読み込み（<code>loading="lazy"</code>）が付いています。'
+      ],
+      footMade: '3Dゴールデンアワーマップ · 実際の太陽位置に基づく光と影の計算',
+      footApp: '3Dマップ', footHub: '都市別ゴールデンアワー', eyebrow: 'EMBED WIDGET',
+      labelCity: function (c, lang) { return c.ja + ' · ' + (lang === 'ko' ? c.countryKo : lang === 'en' ? c.countryEn : c.countryJa); },
+      iframeTitle: function (c, lang) { return 'LumenSpot golden hour — ' + (lang === 'ja' ? c.ja : c.en); }
+    }
+  };
+
+  var q = new URLSearchParams(location.search);
+  var pageLang = T[q.get('lang')] ? q.get('lang') : 'ko';
+  var initialCity = q.get('city');
+  var initSlug = initialCity && CITIES.some(function (c) { return c.slug === initialCity; }) ? initialCity : 'seoul';
+  var initialWl = q.get('wlang');
+  var initWidgetLang = T[initialWl] ? initialWl : pageLang;
+
+  function optionLabel(c, lang) {
+    return T[pageLang].labelCity(c, lang);
+  }
+
+  function populateCities(lang) {
+    var sel = $('embCity');
+    var prev = sel.value || initSlug;
+    sel.innerHTML = '';
+    REGION_ORDER.forEach(function (reg) {
+      var cs = CITIES.filter(function (c) { return c.region === reg; });
+      if (!cs.length) return;
+      var grp = document.createElement('optgroup');
+      grp.label = REGION_LABEL[reg][pageLang] || reg;
+      cs.sort(function (a, b) { return a.en < b.en ? -1 : 1; }).forEach(function (c) {
+        var o = document.createElement('option');
+        o.value = c.slug;
+        o.textContent = optionLabel(c, lang);
+        grp.appendChild(o);
+      });
+      sel.appendChild(grp);
+    });
+    sel.value = prev;
+    if (!sel.value) sel.value = 'seoul';
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('embToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function snippet() {
+    var slug = $('embCity').value || 'seoul';
+    var wl = $('embLang').value;
+    var size = ($('embSize').value || '340x190').split('x');
+    var c = CITIES.filter(function (x) { return x.slug === slug; })[0] || { ko: '서울', en: 'Seoul', ja: 'ソウル' };
+    var src = BASE + '/embed/widget.html?city=' + encodeURIComponent(slug) + '&lang=' + wl;
+    return '<iframe src="' + src + '" width="' + size[0] + '" height="' + size[1] +
+      '" style="border:0;border-radius:16px;max-width:100%;" loading="lazy" title="' +
+      T[pageLang].iframeTitle(c, wl).replace(/"/g, '&quot;') + '"></iframe>';
+  }
+
+  function update() {
+    var code = snippet();
+    $('embCode').value = code;
+    var size = ($('embSize').value || '340x190').split('x');
+    var pv = $('embPreview');
+    pv.src = 'widget.html?city=' + encodeURIComponent($('embCity').value || 'seoul') + '&lang=' + $('embLang').value;
+    pv.width = size[0]; pv.height = size[1];
+    $('prevCap').textContent = size[0] + ' × ' + size[1] + ' · ' + $('embLang').value;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('city', $('embCity').value || 'seoul');
+      if ($('embLang').value !== pageLang) u.searchParams.set('wlang', $('embLang').value); else u.searchParams.delete('wlang');
+      history.replaceState(null, '', u.pathname + (u.search || ''));
+    } catch (e) {}
+  }
+
+  function applyPageLang(lang) {
+    pageLang = lang;
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', t.desc);
+    $('eyebrow').textContent = t.eyebrow;
+    $('h1').textContent = t.h1;
+    $('lead').textContent = t.lead;
+    $('ctaHub').textContent = t.ctaHub;
+    $('ctaApp').textContent = t.ctaApp;
+    $('formTitle').textContent = t.formTitle;
+    $('formSub').textContent = t.formSub;
+    $('lblCity').textContent = t.lblCity;
+    $('lblSize').textContent = t.lblSize;
+    $('lblLang').textContent = t.lblLang;
+    $('prevTitle').textContent = t.prevTitle;
+    $('prevSub').textContent = t.prevSub;
+    $('codeTitle').textContent = t.codeTitle;
+    $('codeSub').textContent = t.codeSub;
+    $('copyLabel').textContent = t.copyLabel;
+    $('openLabel').textContent = t.openLabel;
+    $('tipsTitle').textContent = t.tipsTitle;
+    $('tipsList').innerHTML = t.tips.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('navHub').textContent = t.navHub;
+    $('navApp').textContent = t.navApp;
+    $('footMade').textContent = t.footMade;
+    $('footApp').textContent = t.footApp;
+    $('footHub').textContent = t.footHub;
+    var hubHref = '../golden-hour/' + (lang === 'ko' ? '' : lang + '/');
+    var appHref = '../' + (lang === 'en' ? '?lang=en' : '');
+    $('ctaHub').href = hubHref;
+    $('navHub').href = hubHref;
+    $('footHub').href = hubHref;
+    $('ctaApp').href = appHref;
+    $('navApp').href = appHref;
+    $('footApp').href = appHref;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-emb-lang]'), function (a) {
+      a.classList.toggle('active', a.getAttribute('data-emb-lang') === lang);
+    });
+    populateCities($('embLang').value);
+    update();
+  }
+  populateCities(initWidgetLang);
+  $('embLang').value = initWidgetLang;
+  $('embCity').value = initSlug;
+  $('embCity').addEventListener('change', update);
+  $('embSize').addEventListener('change', update);
+  $('embLang').addEventListener('change', update);
+  $('embCopy').addEventListener('click', function () {
+    var code = $('embCode').value;
+    function ok(b) { toast(T[pageLang][b ? 'copied' : 'copyFail']); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { ok(true); }, function () {
+        try { $('embCode').select(); ok(document.execCommand('copy')); } catch (e) { ok(false); }
+      });
+    } else {
+      try { $('embCode').select(); ok(document.execCommand('copy')); } catch (e) { ok(false); }
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-emb-lang]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      applyPageLang(a.getAttribute('data-emb-lang'));
+    });
+  });
+  applyPageLang(pageLang);
+})();
+</script>
+</body>
+</html>

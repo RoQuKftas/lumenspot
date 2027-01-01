@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LumenSpot golden hour widget</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2a33c'/%3E%3Ccircle cx='16' cy='14' r='5' fill='%23110d08'/%3E%3Cpath d='M4 26h24' stroke='%23110d08' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #f4f1ea; --muted: #a29e95; --muted-2: #8a867d; --amber: #f2a33c; --amber-2: #ffcf87;
+    --line: rgba(255, 255, 255, 0.10);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
+  body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .ew-card {
+    height: 100%; min-height: 150px; overflow: hidden;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 12px 14px 10px; border-radius: 16px;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(242, 163, 60, 0.22), rgba(242, 163, 60, 0) 55%), linear-gradient(160deg, #171a22, #0d0e12 70%);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .ew-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ew-brand { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 800; font-size: 11px; letter-spacing: 0.2px; color: var(--muted); }
+  .ew-brand i { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(145deg, #f2a33c, #e2743a); display: inline-block; }
+  .ew-date { font-family: var(--mono); font-size: 9.5px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ew-city { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .ew-city b { font-size: 18px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ew-city span { font-size: 10px; color: var(--muted-2); white-space: nowrap; }
+  .ew-now { font-size: 11.5px; color: var(--amber-2); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ew-bar { position: relative; height: 7px; border-radius: 99px; background: #1a2238; border: 1px solid rgba(255, 255, 255, 0.12); flex: 0 0 auto; }
+  .ew-marker { position: absolute; top: -3px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, 0.8); }
+  .ew-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1px; }
+  .ew-row { min-width: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 5px; align-items: baseline; }
+  .ew-row i { font-style: normal; font-size: 9.5px; color: var(--muted-2); }
+  .ew-row b { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .ew-row span { grid-column: 1 / -1; font-family: var(--mono); font-size: 9.5px; color: var(--amber-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ew-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted-2); }
+  .ew-cta { color: var(--amber); text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .ew-cta:hover { text-decoration: underline; }
+  @media (min-width: 420px) {
+    .ew-card { padding: 13px 16px 11px; gap: 7px; }
+    .ew-city b { font-size: 20px; }
+    .ew-row b { font-size: 15px; }
+  }
+  @media (max-height: 172px) {
+    .ew-brand, .ew-foot .ew-src { display: none; }
+    .ew-card { padding-top: 9px; padding-bottom: 8px; gap: 5px; }
+  }
+  @media (max-width: 250px) {
+    .ew-city span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="ew-card" id="ewCard" role="region" aria-label="LumenSpot golden hour">
+  <div class="ew-top">
+    <a class="ew-brand" id="ewBrand" href="https://roqukftas.github.io/lumenspot/" target="_blank" rel="noopener"><i></i>LumenSpot</a>
+    <span class="ew-date" id="ewDate">…</span>
+  </div>
+  <div class="ew-city"><b id="ewCity">…</b><span id="ewCountry"></span></div>
+  <div class="ew-now" id="ewNow">…</div>
+  <div class="ew-bar" id="ewBar"><div class="ew-marker" id="ewMarker" hidden></div></div>
+  <div class="ew-rows">
+    <div class="ew-row"><i id="ewRiseL">일출</i><b id="ewRise">--:--</b><span id="ewAm">…</span></div>
+    <div class="ew-row"><i id="ewSetL">일몰</i><b id="ewSet">--:--</b><span id="ewPm">…</span></div>
+  </div>
+  <div class="ew-foot">
+    <span class="ew-src" id="ewSrc">골든아워 · LumenSpot</span>
+    <a class="ew-cta" id="ewCta" href="https://roqukftas.github.io/lumenspot/" target="_blank" rel="noopener">3D 지도에서 열기 →</a>
+  </div>
+</div>
+
+<script src="../vendor/suncalc.js"></script>
+<script src="../js/sun.js?v=16"></script>
+<script src="../js/world-cities-data.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.LSSun;
+  var BASE = 'https://roqukftas.github.io/lumenspot';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var T = {
+    ko: {
+      nextAm: '다음 아침 골든아워', nextPm: '다음 저녁 골든아워', until: '까지',
+      nowGolden: '지금 골든아워 · {t}까지', nowBlue: '지금 블루아워 · {t}까지',
+      rise: '일출', set: '일몰', am: '아침 골든', pm: '저녁 골든', cta: '3D 지도에서 열기 →',
+      src: '골든아워 · LumenSpot', polar: '백야·극야', h: '시간', m: '분',
+      wd: ['일', '월', '화', '수', '목', '금', '토']
+    },
+    en: {
+      nextAm: 'Morning golden hour', nextPm: 'Evening golden hour', until: 'in',
+      nowGolden: 'Golden hour now · until {t}', nowBlue: 'Blue hour now · until {t}',
+      rise: 'Sunrise', set: 'Sunset', am: 'AM golden', pm: 'PM golden', cta: 'Open the 3D map →',
+      src: 'Golden hour · LumenSpot', polar: 'Polar day / night', h: 'h', m: 'm',
+      wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    },
+    ja: {
+      nextAm: '次の朝ゴールデンアワー', nextPm: '次の夕ゴールデンアワー', until: 'まで',
+      nowGolden: 'ゴールデンアワー中 · {t}まで', nowBlue: 'ブルーアワー中 · {t}まで',
+      rise: '日の出', set: '日の入り', am: '朝ゴールデン', pm: '夕ゴールデン', cta: '3Dマップで開く →',
+      src: 'ゴールデンアワー · LumenSpot', polar: '白夜・極夜', h: '時間', m: '分',
+      wd: ['日', '月', '火', '水', '木', '金', '土']
+    }
+  };
+
+  var q = new URLSearchParams(location.search);
+  var lang = T[q.get('lang')] ? q.get('lang') : 'ko';
+  var t = T[lang];
+
+  function findCity(slug) {
+    var list = (window.LSCITIES && window.LSCITIES.cities) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].slug === slug) return list[i];
+    return null;
+  }
+  function validTz(tz) {
+    try { new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date()); return true; } catch (e) { return false; }
+  }
+  function tzFromLng(lng) {
+    var off = Math.round(lng / 15);
+    if (off === 0) return 'Etc/GMT';
+    return 'Etc/GMT' + (off > 0 ? '-' : '+') + Math.abs(off);
+  }
+
+  var loc = null;
+  var city = q.get('city') ? findCity(q.get('city')) : null;
+  if (city) {
+    loc = { lat: city.lat, lng: city.lng, tz: city.tz, slug: city.slug,
+      name: { ko: city.ko, en: city.en, ja: city.ja },
+      country: { ko: city.countryKo, en: city.countryEn, ja: city.countryJa },
+      spotCity: city.spotCity || null };
+  } else {
+    var lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
+    if (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      var tz = q.get('tz') && validTz(q.get('tz')) ? q.get('tz') : tzFromLng(lng);
+      var nm = (q.get('name') || '').slice(0, 60) || (lat.toFixed(2) + ', ' + lng.toFixed(2));
+      loc = { lat: lat, lng: lng, tz: tz, slug: null, name: { ko: nm, en: nm, ja: nm }, country: { ko: '', en: '', ja: '' } };
+    } else {
+      var seoul = findCity('seoul');
+      loc = { lat: seoul.lat, lng: seoul.lng, tz: seoul.tz, slug: 'seoul',
+        name: { ko: seoul.ko, en: seoul.en, ja: seoul.ja },
+        country: { ko: seoul.countryKo, en: seoul.countryEn, ja: seoul.countryJa }, spotCity: 'seoul' };
+    }
+  }
+
+  function appUrl() {
+    var p = [];
+    if (loc.slug && loc.spotCity) p.push('city=' + encodeURIComponent(loc.spotCity));
+    else {
+      p.push('lat=' + loc.lat.toFixed(4));
+      p.push('lng=' + loc.lng.toFixed(4));
+      p.push('tz=' + encodeURIComponent(loc.tz));
+      p.push('name=' + encodeURIComponent(loc.name[lang] || loc.name.en || ''));
+    }
+    if (lang !== 'ko') p.push('lang=en');
+    return BASE + '/?' + p.join('&') + '#map';
+  }
+
+  var nowAt = 0;
+  function fmt(m) { return S.fmtClock(m); }
+  function dur(mins, short) {
+    mins = Math.max(0, Math.round(mins));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (lang === 'ko') return h ? h + '시간 ' + m + '분' : m + '분';
+    if (lang === 'ja') return h ? h + '時間' + m + '分' : m + '分';
+    void short;
+    return h ? h + 'h ' + m + 'm' : m + 'm';
+  }
+
+  var lastDate = null;
+  function render() {
+    nowAt = Date.now();
+    var today = S.todayInTz(loc.tz);
+    var w = S.windows(loc.lat, loc.lng, today, loc.tz);
+    var b = today.split('-').map(Number);
+    var wd = new Date(Date.UTC(b[0], b[1] - 1, b[2])).getUTCDay();
+
+    $('ewCity').textContent = loc.name[lang] || loc.name.en || loc.name.ko;
+    $('ewCountry').textContent = loc.country ? (loc.country[lang] || loc.country.en || '') : '';
+    $('ewDate').textContent = lang === 'ko'
+      ? (b[1] + '월 ' + b[2] + '일 (' + t.wd[wd] + ')')
+      : (lang === 'ja' ? (b[0] + '年' + b[1] + '月' + b[2] + '日(' + t.wd[wd] + ')') : (t.wd[wd] + ' ' + b[2] + '/' + b[1] + '/' + b[0]));
+    $('ewRiseL').textContent = t.rise;
+    $('ewSetL').textContent = t.set;
+    $('ewCta').textContent = t.cta;
+    $('ewSrc').textContent = t.src;
+    $('ewBrand').href = appUrl();
+    $('ewCta').href = appUrl();
+    $('ewCard').setAttribute('aria-label', 'LumenSpot golden hour — ' + ($('ewCity').textContent || ''));
+
+    if (w.polar) {
+      $('ewNow').textContent = t.polar;
+      $('ewRise').textContent = '—';
+      $('ewSet').textContent = '—';
+      $('ewAm').textContent = t.polar;
+      $('ewPm').textContent = '';
+      $('ewMarker').hidden = true;
+      return;
+    }
+
+    $('ewRise').textContent = fmt(w.sunrise);
+    $('ewSet').textContent = fmt(w.sunset);
+    $('ewAm').textContent = t.am + ' ' + fmt(w.amGolden[0]) + '–' + fmt(w.amGolden[1]);
+    $('ewPm').textContent = t.pm + ' ' + fmt(w.pmGolden[0]) + '–' + fmt(w.pmGolden[1]);
+
+    var now = S.nowMinutesInTz(loc.tz);
+    var txt = '';
+    if (now == null) now = 720;
+    if (now < w.amGolden[0]) {
+      txt = (lang === 'en' ? t.nextAm + ' ' + t.until + ' ' : t.nextAm + t.until + ' ') + dur(w.amGolden[0] - now);
+    } else if (now <= w.amGolden[1]) {
+      txt = t.nowGolden.replace('{t}', fmt(w.amGolden[1]));
+    } else if (now < w.pmGolden[0]) {
+      txt = (lang === 'en' ? t.nextPm + ' ' + t.until + ' ' : t.nextPm + t.until + ' ') + dur(w.pmGolden[0] - now);
+    } else if (now <= w.pmGolden[1]) {
+      txt = t.nowGolden.replace('{t}', fmt(w.pmGolden[1]));
+    } else if (now <= w.pmBlue[1]) {
+      txt = t.nowBlue.replace('{t}', fmt(w.pmBlue[1]));
+    } else {
+      // tomorrow's morning golden hour
+      var tw = S.windows(loc.lat, loc.lng, S.addDays(today, 1), loc.tz);
+      if (tw.polar) txt = t.polar;
+      else txt = (lang === 'en' ? t.nextAm + ' ' + t.until + ' ' : t.nextAm + t.until + ' ') + dur((1440 - now) + tw.amGolden[0]);
+    }
+    $('ewNow').textContent = txt;
+
+    var grad = S.trackGradient(w, 0, 1440);
+    if (grad) $('ewBar').style.background = grad;
+    var mk = $('ewMarker');
+    mk.hidden = false;
+    mk.style.left = ((now / 1440) * 100).toFixed(2) + '%';
+    lastDate = today;
+  }
+
+  render();
+  setInterval(render, 30000);
+  // re-render at the next local minute boundary too, so the countdown stays honest
+  setTimeout(function () { render(); setInterval(render, 60000); }, (60 - new Date().getSeconds()) * 1000);
+})();
+</script>
+</body>
+</html>

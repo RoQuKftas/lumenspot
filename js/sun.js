@@ -235,16 +235,27 @@
     if (!t.valid) {
       return { polar: true, times: t };
     }
+    // Near the poles the evening light can run past local midnight (e.g. Reykjavik in June:
+    // sunset 00:05). Unwrap those minutes past 24:00 so durations stay positive; fmtClock wraps them back.
+    var ss = t.sunset;
+    var gh = t.goldenHour != null ? t.goldenHour : t.sunset - 30;
+    if (gh > ss) ss += 1440;
+    var dusk = t.dusk != null ? t.dusk : t.sunset + 28;
+    if (dusk < ss) dusk += 1440;
+    var amEnd = t.goldenHourEnd != null ? t.goldenHourEnd : t.sunrise + 30;
+    if (amEnd < t.sunrise) amEnd += 1440;
+    var dawn = t.dawn != null ? t.dawn : t.sunrise - 28;
+    if (dawn > t.sunrise) dawn -= 1440;
     var out = {
       polar: false,
       times: t,
       sunrise: t.sunrise,
-      sunset: t.sunset,
+      sunset: ss,
       solarNoon: t.solarNoon,
-      amGolden: [t.sunrise, t.goldenHourEnd != null ? t.goldenHourEnd : t.sunrise + 30],
-      pmGolden: [t.goldenHour != null ? t.goldenHour : t.sunset - 30, t.sunset],
-      amBlue: [t.dawn != null ? t.dawn : t.sunrise - 28, t.sunrise],
-      pmBlue: [t.sunset, t.dusk != null ? t.dusk : t.sunset + 28]
+      amGolden: [t.sunrise, amEnd],
+      pmGolden: [gh, ss],
+      amBlue: [dawn, t.sunrise],
+      pmBlue: [ss, dusk]
     };
     return out;
   }
